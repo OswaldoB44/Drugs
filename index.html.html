@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindAlert — Plataforma Educativa de Salud</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0a0f1e;
+  --navy2: #0d1428;
+  --navy3: #111c35;
+  --blue-dark: #142352;
+  --blue-mid: #1a3a6e;
+  --blue-accent: #2563c4;
+  --blue-glow: #3b7fe0;
+  --blue-light: #60a5fa;
+  --cyan: #22d3ee;
+  --gray-1: #8b9ab5;
+  --gray-2: #5a6a84;
+  --gray-3: #2a3448;
+  --gray-4: #1a2235;
+  --red-alert: #ef4444;
+  --amber-warn: #f59e0b;
+  --green-ok: #10b981;
+  --text-bright: #e8edf8;
+  --text-mid: #9aacc4;
+  --text-dim: #5a6a84;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--navy);
+  color: var(--text-bright);
+  overflow-x: hidden;
+}
+h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--navy2); }
+::-webkit-scrollbar-thumb { background: var(--blue-mid); border-radius: 3px; }
+
+/* ══════════════════════════════════════
+   HERO / MENÚ PRINCIPAL
+══════════════════════════════════════ */
+#hero {
+  position: relative;
+  height: 100vh;
+  min-height: 700px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Ciudad destruida SVG background */
+#city-bg {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  width: 100%; height: 65%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Overlay de niebla/smog */
+#hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse 80% 40% at 50% 110%, rgba(37,99,196,0.18) 0%, transparent 70%),
+    linear-gradient(to bottom, rgba(10,15,30,0.92) 0%, rgba(10,15,30,0.4) 60%, rgba(10,15,30,0.85) 100%);
+  z-index: 1;
+}
+
+/* Partículas de polvo */
+.dust-particle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(139,154,181,0.3);
+  animation: float-dust linear infinite;
+  z-index: 2;
+  pointer-events: none;
+}
+@keyframes float-dust {
+  0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 0.5; }
+  100% { transform: translateY(-20vh) translateX(30px); opacity: 0; }
+}
+
+.hero-content {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.hero-tag {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 14px;
+  opacity: 0.9;
+}
+
+.hero-title {
+  font-size: clamp(42px, 8vw, 88px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -2px;
+  color: var(--text-bright);
+  text-shadow: 0 0 60px rgba(59,127,224,0.4);
+}
+.hero-title span {
+  color: var(--blue-light);
+}
+
+/* Cerebro SVG central */
+#brain-container {
+  position: relative;
+  width: 280px;
+  height: 240px;
+  margin: 30px 0 22px;
+  cursor: pointer;
+}
+#brain-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 24px rgba(59,127,224,0.5));
+  transition: filter 0.4s ease;
+  animation: brain-pulse 3s ease-in-out infinite;
+}
+#brain-container:hover #brain-svg {
+  filter: drop-shadow(0 0 40px rgba(59,127,224,0.9)) drop-shadow(0 0 80px rgba(34,211,238,0.3));
+}
+@keyframes brain-pulse {
+  0%, 100% { filter: drop-shadow(0 0 24px rgba(59,127,224,0.5)); }
+  50% { filter: drop-shadow(0 0 40px rgba(59,127,224,0.8)) drop-shadow(0 0 60px rgba(34,211,238,0.2)); }
+}
+
+/* Puntos de interacción en el cerebro */
+.brain-hotspot {
+  position: absolute;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 20;
+}
+.brain-hotspot::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(59,127,224,0.6);
+  animation: ripple 2s ease-out infinite;
+}
+.brain-hotspot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--blue-glow);
+  animation: dot-pulse 2s ease-in-out infinite;
+}
+@keyframes ripple {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes dot-pulse {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.8); }
+}
+
+.hero-subtitle {
+  font-size: 15px;
+  font-weight: 300;
+  color: var(--text-mid);
+  max-width: 520px;
+  line-height: 1.6;
+  margin-bottom: 36px;
+  letter-spacing: 0.2px;
+}
+
+/* Menú de navegación principal */
+.nav-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  max-width: 760px;
+  width: 90vw;
+}
+.nav-card {
+  position: relative;
+  background: rgba(17,28,53,0.7);
+  border: 0.5px solid rgba(59,127,224,0.2);
+  border-radius: 12px;
+  padding: 18px 14px 16px;
+  cursor: pointer;
+  transition: all 0.35s ease;
+  text-align: center;
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+}
+.nav-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--card-accent, var(--blue-accent));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
+}
+.nav-card:hover {
+  background: rgba(21,37,72,0.9);
+  border-color: rgba(59,127,224,0.5);
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+}
+.nav-card:hover::before { transform: scaleX(1); }
+.nav-card-icon {
+  font-size: 28px;
+  margin-bottom: 8px;
+  display: block;
+  filter: grayscale(0.2);
+}
+.nav-card-label {
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-mid);
+  display: block;
+  transition: color 0.3s;
+}
+.nav-card:hover .nav-card-label { color: var(--text-bright); }
+
+.scroll-hint {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-dim);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  animation: scroll-bob 2s ease-in-out infinite;
+}
+@keyframes scroll-bob {
+  0%,100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(6px); }
+}
+.scroll-arrow {
+  width: 20px; height: 20px;
+  border-right: 1.5px solid var(--text-dim);
+  border-bottom: 1.5px solid var(--text-dim);
+  transform: rotate(45deg);
+}
+
+/* ══════════════════════════════════════
+   NAV BAR
+══════════════════════════════════════ */
+#navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 40px;
+  background: rgba(10,15,30,0.0);
+  backdrop-filter: blur(0px);
+  border-bottom: 0.5px solid transparent;
+  transition: all 0.4s ease;
+}
+#navbar.scrolled {
+  background: rgba(10,15,30,0.92);
+  backdrop-filter: blur(20px);
+  border-bottom-color: rgba(59,127,224,0.1);
+}
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-bright);
+  letter-spacing: -0.5px;
+}
+.nav-logo span { color: var(--blue-light); }
+.nav-links {
+  display: flex;
+  gap: 28px;
+  list-style: none;
+}
+.nav-links a {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-mid);
+  text-decoration: none;
+  letter-spacing: 0.3px;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text-bright); }
+
+/* ══════════════════════════════════════
+   SECCIONES GENERALES
+══════════════════════════════════════ */
+.section {
+  padding: 100px 0 80px;
+  position: relative;
+}
+.section-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+.section-tag {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 12px;
+  display: block;
+}
+.section-title {
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 18px;
+  color: var(--text-bright);
+}
+.section-desc {
+  font-size: 15px;
+  color: var(--text-mid);
+  max-width: 580px;
+  line-height: 1.7;
+  margin-bottom: 52px;
+  font-weight: 300;
+}
+.divider {
+  width: 48px;
+  height: 2px;
+  background: var(--blue-accent);
+  margin: 20px 0 30px;
+  border-radius: 1px;
+}
+
+/* ══════════════════════════════════════
+   SECCIÓN: CEREBRO / DAÑO NEUROLÓGICO
+══════════════════════════════════════ */
+#cerebro { background: var(--navy2); }
+
+.brain-viz-wrapper {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+.brain-diagram-container {
+  position: relative;
+  background: rgba(13,20,40,0.8);
+  border: 0.5px solid rgba(59,127,224,0.15);
+  border-radius: 16px;
+  padding: 32px;
+  overflow: hidden;
+}
+.brain-diagram-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(37,99,196,0.06) 0%, transparent 70%);
+}
+
+.substance-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+.stab {
+  padding: 7px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 0.5px solid rgba(59,127,224,0.25);
+  background: transparent;
+  color: var(--text-mid);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  font-family: 'DM Sans', sans-serif;
+}
+.stab.active, .stab:hover {
+  background: var(--blue-accent);
+  border-color: var(--blue-accent);
+  color: white;
+}
+
+.brain-info-panel {
+  background: rgba(10,15,30,0.6);
+  border: 0.5px solid rgba(59,127,224,0.1);
+  border-radius: 12px;
+  padding: 28px;
+}
+.brain-info-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--text-bright);
+}
+.damage-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 0.5px solid rgba(90,106,132,0.2);
+}
+.damage-stat:last-child { border-bottom: none; }
+.damage-stat-label {
+  font-size: 13px;
+  color: var(--text-mid);
+  font-weight: 400;
+}
+.damage-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.damage-bar {
+  width: 120px;
+  height: 4px;
+  background: var(--gray-3);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.damage-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 1s ease;
+}
+.damage-val {
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 36px;
+  text-align: right;
+}
+
+/* ══════════════════════════════════════
+   TARJETAS DE SUSTANCIAS
+══════════════════════════════════════ */
+.substance-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-top: 52px;
+}
+.scard {
+  background: rgba(13,20,40,0.7);
+  border: 0.5px solid rgba(59,127,224,0.12);
+  border-radius: 16px;
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.35s ease;
+  cursor: pointer;
+}
+.scard::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--scard-color, var(--blue-accent));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s ease;
+}
+.scard:hover { border-color: rgba(59,127,224,0.3); transform: translateY(-3px); }
+.scard:hover::after { transform: scaleX(1); }
+.scard-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.scard-icon {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  background: var(--scard-bg, rgba(37,99,196,0.15));
+  border: 0.5px solid var(--scard-border, rgba(37,99,196,0.25));
+}
+.scard-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-bright);
+}
+.scard-type {
+  font-size: 11px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.scard-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.stat-chip {
+  background: rgba(10,15,30,0.8);
+  border-radius: 8px;
+  padding: 10px 12px;
+  border: 0.5px solid rgba(90,106,132,0.15);
+}
+.stat-chip-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 3px;
+}
+.stat-chip-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  line-height: 1.3;
+}
+
+/* ══════════════════════════════════════
+   SECCIÓN: TRASTORNOS ALIMENTICIOS
+══════════════════════════════════════ */
+#alimenticios { background: var(--navy); }
+
+.body-diagram-grid {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+.human-body-wrap {
+  position: relative;
+  background: rgba(13,20,40,0.5);
+  border: 0.5px solid rgba(59,127,224,0.1);
+  border-radius: 16px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.body-selector {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+  width: 100%;
+  justify-content: center;
+}
+.body-btn {
+  flex: 1;
+  padding: 8px;
+  border-radius: 8px;
+  border: 0.5px solid rgba(59,127,224,0.2);
+  background: transparent;
+  color: var(--text-mid);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'DM Sans', sans-serif;
+}
+.body-btn.active, .body-btn:hover {
+  background: rgba(37,99,196,0.25);
+  border-color: var(--blue-accent);
+  color: var(--text-bright);
+}
+
+/* Affected organs list */
+.organs-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.organ-row {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: start;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 0.5px solid rgba(90,106,132,0.1);
+  cursor: pointer;
+  transition: background 0.2s;
+  border-radius: 8px;
+}
+.organ-row:last-child { border-bottom: none; }
+.organ-row:hover { background: rgba(37,99,196,0.05); padding-left: 8px; }
+.organ-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+.organ-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-bright);
+  margin-bottom: 3px;
+}
+.organ-desc {
+  font-size: 12px;
+  color: var(--text-mid);
+  line-height: 1.5;
+  font-weight: 300;
+}
+.severity-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ══════════════════════════════════════
+   SECCIÓN: DETERIORO SOCIAL
+══════════════════════════════════════ */
+#social { background: var(--navy2); }
+
+.timeline-wrap {
+  position: relative;
+  padding-left: 40px;
+}
+.timeline-line {
+  position: absolute;
+  left: 14px; top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--blue-accent), rgba(37,99,196,0.1));
+}
+.timeline-item {
+  position: relative;
+  margin-bottom: 36px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.timeline-dot {
+  position: absolute;
+  left: -32px;
+  top: 16px;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--blue-accent);
+  border: 2px solid var(--navy2);
+  box-shadow: 0 0 8px rgba(37,99,196,0.5);
+}
+.timeline-card {
+  background: rgba(13,20,40,0.6);
+  border: 0.5px solid rgba(59,127,224,0.12);
+  border-radius: 12px;
+  padding: 20px 22px;
+  transition: border-color 0.3s;
+}
+.timeline-card:hover { border-color: rgba(59,127,224,0.3); }
+.timeline-year {
+  font-size: 11px;
+  color: var(--cyan);
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.timeline-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-bright);
+  margin-bottom: 8px;
+}
+.timeline-text {
+  font-size: 13px;
+  color: var(--text-mid);
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+/* ══════════════════════════════════════
+   MINIJUEGO — DECISIONES
+══════════════════════════════════════ */
+#minijuego { background: var(--navy); }
+
+.game-container {
+  background: rgba(13,20,40,0.7);
+  border: 0.5px solid rgba(59,127,224,0.2);
+  border-radius: 20px;
+  overflow: hidden;
+  position: relative;
+}
+.game-header {
+  background: rgba(10,15,30,0.8);
+  padding: 20px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 0.5px solid rgba(59,127,224,0.1);
+}
+.game-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-bright);
+}
+.stats-row {
+  display: flex;
+  gap: 20px;
+}
+.stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--text-mid);
+}
+.stat-pill-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+.game-body { padding: 32px 28px; }
+.scenario-box {
+  background: rgba(10,15,30,0.5);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+  border: 0.5px solid rgba(59,127,224,0.08);
+}
+.scenario-label {
+  font-size: 11px;
+  color: var(--cyan);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: block;
+}
+.scenario-text {
+  font-size: 15px;
+  color: var(--text-bright);
+  line-height: 1.6;
+}
+.choices-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.choice-btn {
+  background: rgba(17,28,53,0.8);
+  border: 0.5px solid rgba(59,127,224,0.2);
+  border-radius: 10px;
+  padding: 16px 18px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.25s ease;
+  color: var(--text-mid);
+  font-size: 13px;
+  line-height: 1.5;
+  font-family: 'DM Sans', sans-serif;
+  position: relative;
+  overflow: hidden;
+}
+.choice-btn:hover {
+  background: rgba(37,99,196,0.2);
+  border-color: var(--blue-accent);
+  color: var(--text-bright);
+}
+.choice-btn.correct {
+  background: rgba(16,185,129,0.15);
+  border-color: var(--green-ok);
+  color: var(--text-bright);
+}
+.choice-btn.wrong {
+  background: rgba(239,68,68,0.15);
+  border-color: var(--red-alert);
+  color: var(--text-bright);
+}
+.choice-btn:disabled { cursor: not-allowed; opacity: 0.7; }
+
+.game-feedback {
+  display: none;
+  margin-top: 20px;
+  padding: 18px 22px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.game-feedback.show { display: block; animation: fade-in 0.4s ease; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.health-bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  margin-top: 28px;
+}
+.hbar-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+.hbar-track {
+  height: 6px;
+  background: var(--gray-3);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.hbar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s ease;
+}
+.hbar-val {
+  font-size: 18px;
+  font-weight: 700;
+  font-family: 'Syne', sans-serif;
+  margin-top: 4px;
+}
+
+.next-btn {
+  margin-top: 20px;
+  padding: 12px 28px;
+  background: var(--blue-accent);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: background 0.2s;
+  display: none;
+}
+.next-btn.show { display: inline-block; }
+.next-btn:hover { background: var(--blue-glow); }
+
+/* ══════════════════════════════════════
+   SECCIÓN: DATOS CIENTÍFICOS
+══════════════════════════════════════ */
+#datos { background: var(--navy2); }
+
+.stats-mega-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 48px;
+}
+.mega-stat {
+  background: rgba(13,20,40,0.7);
+  border: 0.5px solid rgba(59,127,224,0.1);
+  border-radius: 14px;
+  padding: 28px 24px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+.mega-stat:hover { border-color: rgba(59,127,224,0.3); }
+.mega-stat::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--mstat-color, var(--blue-accent));
+}
+.mega-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--mstat-color, var(--blue-light));
+  margin-bottom: 8px;
+}
+.mega-unit {
+  font-size: 18px;
+  opacity: 0.7;
+}
+.mega-label {
+  font-size: 13px;
+  color: var(--text-mid);
+  line-height: 1.5;
+  font-weight: 300;
+}
+
+/* Chart bars */
+.chart-section {
+  background: rgba(13,20,40,0.5);
+  border: 0.5px solid rgba(59,127,224,0.1);
+  border-radius: 16px;
+  padding: 32px;
+  margin-bottom: 24px;
+}
+.chart-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-bright);
+  margin-bottom: 24px;
+}
+.bar-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 160px 1fr 52px;
+  align-items: center;
+  gap: 14px;
+}
+.bar-label {
+  font-size: 13px;
+  color: var(--text-mid);
+  text-align: right;
+}
+.bar-track {
+  height: 24px;
+  background: var(--gray-3);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.bar-fill-anim {
+  height: 100%;
+  border-radius: 4px;
+  animation: bar-grow 1.2s ease forwards;
+  animation-play-state: paused;
+  transform-origin: left;
+}
+@keyframes bar-grow {
+  from { width: 0 !important; }
+  to { }
+}
+.bar-val {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-bright);
+}
+
+/* ══════════════════════════════════════
+   SECCIÓN: RECURSOS / AYUDA
+══════════════════════════════════════ */
+#recursos { background: var(--navy); }
+
+.help-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.help-card {
+  background: rgba(13,20,40,0.6);
+  border: 0.5px solid rgba(59,127,224,0.12);
+  border-radius: 16px;
+  padding: 28px 24px;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: block;
+}
+.help-card:hover {
+  border-color: rgba(59,127,224,0.4);
+  transform: translateY(-3px);
+  background: rgba(21,37,72,0.7);
+}
+.help-icon {
+  font-size: 32px;
+  margin-bottom: 14px;
+  display: block;
+}
+.help-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-bright);
+  margin-bottom: 8px;
+}
+.help-desc {
+  font-size: 13px;
+  color: var(--text-mid);
+  line-height: 1.6;
+  font-weight: 300;
+}
+.help-tel {
+  margin-top: 14px;
+  font-size: 18px;
+  font-weight: 600;
+  font-family: 'Syne', sans-serif;
+  color: var(--blue-light);
+}
+
+/* ══════════════════════════════════════
+   FOOTER
+══════════════════════════════════════ */
+footer {
+  background: var(--navy2);
+  border-top: 0.5px solid rgba(59,127,224,0.08);
+  padding: 40px;
+  text-align: center;
+}
+.footer-logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-bright);
+  margin-bottom: 10px;
+}
+.footer-logo span { color: var(--blue-light); }
+.footer-text {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.7;
+  max-width: 500px;
+  margin: 0 auto 20px;
+}
+.footer-disclaimer {
+  font-size: 11px;
+  color: var(--text-dim);
+  opacity: 0.7;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* ══════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════ */
+@media (max-width: 768px) {
+  .nav-grid { grid-template-columns: repeat(2, 1fr); }
+  .brain-viz-wrapper, .body-diagram-grid, .substance-cards,
+  .timeline-item, .stats-mega-grid, .help-cards { grid-template-columns: 1fr; }
+  .choices-grid { grid-template-columns: 1fr; }
+  .section-inner { padding: 0 20px; }
+  #navbar { padding: 14px 20px; }
+  .nav-links { display: none; }
+  .bar-row { grid-template-columns: 100px 1fr 44px; }
+  .bar-label { font-size: 11px; }
+  .health-bars { grid-template-columns: 1fr; }
+  .scard-stats { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav id="navbar">
+  <div class="nav-logo">Mind<span>Alert</span></div>
+  <ul class="nav-links">
+    <li><a href="#cerebro">Cerebro</a></li>
+    <li><a href="#alimenticios">Trastornos</a></li>
+    <li><a href="#social">Impacto Social</a></li>
+    <li><a href="#minijuego">Simulador</a></li>
+    <li><a href="#datos">Estadísticas</a></li>
+    <li><a href="#recursos">Ayuda</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════════════════
+   HERO
+══════════════════════════ -->
+<section id="hero">
+  <!-- Ciudad destruida SVG -->
+  <svg id="city-bg" viewBox="0 0 1400 500" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0a0f1e"/>
+        <stop offset="100%" stop-color="#0d1e3a"/>
+      </linearGradient>
+      <filter id="smog">
+        <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="3" seed="2"/>
+        <feColorMatrix type="matrix" values="0 0 0 0 0.05   0 0 0 0 0.1   0 0 0 0 0.2   0 0 0 0.4 0"/>
+        <feBlend in="SourceGraphic" mode="multiply"/>
+      </filter>
+    </defs>
+    <rect width="1400" height="500" fill="url(#skyg)"/>
+    <!-- Moon -->
+    <circle cx="1100" cy="90" r="40" fill="#1a2a4a" opacity="0.7"/>
+    <circle cx="1110" cy="82" r="36" fill="#0a0f1e"/>
+    <!-- Stars -->
+    <circle cx="200" cy="60" r="1.2" fill="#8b9ab5" opacity="0.7"/>
+    <circle cx="340" cy="30" r="1" fill="#8b9ab5" opacity="0.5"/>
+    <circle cx="600" cy="45" r="1.5" fill="#8b9ab5" opacity="0.6"/>
+    <circle cx="800" cy="20" r="1" fill="#8b9ab5" opacity="0.4"/>
+    <circle cx="950" cy="55" r="1.2" fill="#8b9ab5" opacity="0.7"/>
+    <circle cx="1200" cy="35" r="1" fill="#8b9ab5" opacity="0.5"/>
+    <circle cx="1320" cy="70" r="1.5" fill="#8b9ab5" opacity="0.4"/>
+    <!-- Smog clouds -->
+    <ellipse cx="300" cy="280" rx="250" ry="90" fill="#1a2235" opacity="0.5"/>
+    <ellipse cx="800" cy="260" rx="300" ry="100" fill="#111c35" opacity="0.45"/>
+    <ellipse cx="1200" cy="290" rx="200" ry="80" fill="#1a2235" opacity="0.5"/>
+    <!-- Buildings - destroyed silhouettes -->
+    <!-- Far BG buildings (darker) -->
+    <rect x="0" y="300" width="60" height="200" fill="#0d1428" opacity="0.6"/>
+    <rect x="50" y="250" width="45" height="250" fill="#0d1428" opacity="0.6"/>
+    <polygon points="50,250 95,250 80,230 65,240" fill="#0d1428" opacity="0.6"/>
+    <rect x="110" y="310" width="70" height="190" fill="#0d1428" opacity="0.6"/>
+    <rect x="200" y="270" width="55" height="230" fill="#0d1428" opacity="0.6"/>
+    <rect x="265" y="290" width="80" height="210" fill="#0d1428" opacity="0.6"/>
+    <rect x="370" y="240" width="50" height="260" fill="#0d1428" opacity="0.6"/>
+    <rect x="440" y="300" width="90" height="200" fill="#0d1428" opacity="0.6"/>
+    <rect x="550" y="260" width="60" height="240" fill="#0d1428" opacity="0.6"/>
+    <rect x="630" y="310" width="45" height="190" fill="#0d1428" opacity="0.6"/>
+    <rect x="700" y="250" width="80" height="250" fill="#0d1428" opacity="0.6"/>
+    <rect x="800" y="270" width="55" height="230" fill="#0d1428" opacity="0.6"/>
+    <rect x="880" y="240" width="70" height="260" fill="#0d1428" opacity="0.6"/>
+    <rect x="970" y="300" width="55" height="200" fill="#0d1428" opacity="0.6"/>
+    <rect x="1050" y="260" width="90" height="240" fill="#0d1428" opacity="0.6"/>
+    <rect x="1160" y="290" width="50" height="210" fill="#0d1428" opacity="0.6"/>
+    <rect x="1240" y="250" width="75" height="250" fill="#0d1428" opacity="0.6"/>
+    <rect x="1340" y="270" width="60" height="230" fill="#0d1428" opacity="0.6"/>
+    <!-- MID buildings - destroyed edges -->
+    <rect x="0" y="330" width="80" height="170" fill="#111c35"/>
+    <!-- cracked top -->
+    <polygon points="0,330 20,320 35,330 50,310 80,330" fill="#111c35"/>
+    <rect x="90" y="280" width="100" height="220" fill="#111c35"/>
+    <polygon points="90,280 130,265 170,275 190,280" fill="#111c35"/>
+    <!-- windows lit -->
+    <rect x="100" y="300" width="14" height="10" fill="#1a3a5e" opacity="0.8"/>
+    <rect x="120" y="300" width="14" height="10" fill="#0d2040" opacity="0.5"/>
+    <rect x="140" y="300" width="14" height="10" fill="#1a3a5e" opacity="0.6"/>
+    <rect x="100" y="320" width="14" height="10" fill="#0d2040" opacity="0.4"/>
+    <rect x="120" y="320" width="14" height="10" fill="#1a3a5e" opacity="0.7"/>
+    <rect x="210" y="310" width="120" height="190" fill="#111c35"/>
+    <polygon points="210,310 255,290 290,305 330,295 330,310" fill="#111c35"/>
+    <!-- broken top -->
+    <polygon points="330,295 350,340 330,310" fill="#0d1428" opacity="0.7"/>
+    <rect x="220" y="330" width="12" height="9" fill="#1a3a5e" opacity="0.6"/>
+    <rect x="240" y="330" width="12" height="9" fill="#0d2040" opacity="0.4"/>
+    <rect x="260" y="330" width="12" height="9" fill="#1a3a5e" opacity="0.8"/>
+    <rect x="280" y="330" width="12" height="9" fill="#0d2040" opacity="0.5"/>
+    <rect x="300" y="330" width="12" height="9" fill="#1a3a5e" opacity="0.3"/>
+    <rect x="350" y="340" width="85" height="160" fill="#111c35"/>
+    <polygon points="350,340 390,325 435,340" fill="#111c35"/>
+    <!-- torn section -->
+    <polygon points="435,340 460,370 435,380" fill="#0a0f1e"/>
+    <rect x="360" y="360" width="11" height="8" fill="#1a3a5e" opacity="0.7"/>
+    <rect x="380" y="360" width="11" height="8" fill="#0d2040" opacity="0.5"/>
+    <rect x="400" y="360" width="11" height="8" fill="#1a3a5e" opacity="0.4"/>
+    <rect x="360" y="380" width="11" height="8" fill="#0d2040" opacity="0.3"/>
+    <rect x="380" y="380" width="11" height="8" fill="#1a3a5e" opacity="0.6"/>
+    <rect x="450" y="300" width="110" height="200" fill="#111c35"/>
+    <polygon points="450,300 490,280 540,290 560,300" fill="#111c35"/>
+    <!-- broken chunk -->
+    <polygon points="540,290 580,320 560,310 560,300" fill="#0a0f1e"/>
+    <rect x="460" y="325" width="13" height="9" fill="#1a3a5e" opacity="0.5"/>
+    <rect x="483" y="325" width="13" height="9" fill="#0d2040" opacity="0.8"/>
+    <rect x="506" y="325" width="13" height="9" fill="#1a3a5e" opacity="0.4"/>
+    <rect x="529" y="325" width="13" height="9" fill="#0d2040" opacity="0.6"/>
+    <rect x="460" y="346" width="13" height="9" fill="#1a3a5e" opacity="0.7"/>
+    <rect x="483" y="346" width="13" height="9" fill="#0d2040" opacity="0.3"/>
+    <rect x="590" y="270" width="130" height="230" fill="#111c35"/>
+    <!-- big tower, partially destroyed -->
+    <polygon points="590,270 630,250 670,260 710,255 720,270" fill="#111c35"/>
+    <polygon points="700,255 730,240 740,270 720,270" fill="#0a0f1e"/>
+    <rect x="600" y="295" width="14" height="10" fill="#1a3a5e" opacity="0.6"/>
+    <rect x="624" y="295" width="14" height="10" fill="#0d2040" opacity="0.4"/>
+    <rect x="648" y="295" width="14" height="10" fill="#1a3a5e" opacity="0.8"/>
+    <rect x="672" y="295" width="14" height="10" fill="#0d2040" opacity="0.5"/>
+    <rect x="600" y="318" width="14" height="10" fill="#1a3a5e" opacity="0.3"/>
+    <rect x="624" y="318" width="14" height="10" fill="#0d2040" opacity="0.7"/>
+    <rect x="648" y="318" width="14" height="10" fill="#1a3a5e" opacity="0.5"/>
+    <rect x="672" y="318" width="14" height="10" fill="#0d2040" opacity="0.4"/>
+    <rect x="740" y="290" width="95" height="210" fill="#111c35"/>
+    <polygon points="740,290 775,270 820,280 835,290" fill="#111c35"/>
+    <rect x="750" y="315" width="12" height="9" fill="#1a3a5e" opacity="0.7"/>
+    <rect x="772" y="315" width="12" height="9" fill="#0d2040" opacity="0.5"/>
+    <rect x="794" y="315" width="12" height="9" fill="#1a3a5e" opacity="0.3"/>
+    <rect x="750" y="336" width="12" height="9" fill="#0d2040" opacity="0.8"/>
+    <rect x="772" y="336" width="12" height="9" fill="#1a3a5e" opacity="0.4"/>
+    <rect x="850" y="260" width="110" height="240" fill="#111c35"/>
+    <polygon points="850,260 890,240 930,255 960,245 960,260" fill="#111c35"/>
+    <polygon points="950,245 980,270 960,260" fill="#0a0f1e"/>
+    <rect x="862" y="285" width="13" height="9" fill="#1a3a5e" opacity="0.5"/>
+    <rect x="885" y="285" width="13" height="9" fill="#0d2040" opacity="0.8"/>
+    <rect x="908" y="285" width="13" height="9" fill="#1a3a5e" opacity="0.6"/>
+    <rect x="931" y="285" width="13" height="9" fill="#0d2040" opacity="0.3"/>
+    <rect x="862" y="306" width="13" height="9" fill="#1a3a5e" opacity="0.7"/>
+    <rect x="885" y="306" width="13" height="9" fill="#0d2040" opacity="0.4"/>
+    <rect x="975" y="310" width="100" height="190" fill="#111c35"/>
+    <polygon points="975,310 1010,290 1055,300 1075,310" fill="#111c35"/>
+    <rect x="985" y="330" width="12" height="9" fill="#1a3a5e" opacity="0.6"/>
+    <rect x="1006" y="330" width="12" height="9" fill="#0d2040" opacity="0.5"/>
+    <rect x="1027" y="330" width="12" height="9" fill="#1a3a5e" opacity="0.4"/>
+    <rect x="1048" y="330" width="12" height="9" fill="#0d2040" opacity="0.7"/>
+    <rect x="1090" y="280" width="120" height="220" fill="#111c35"/>
+    <polygon points="1090,280 1130,255 1170,265 1210,260 1210,280" fill="#111c35"/>
+    <polygon points="1200,260 1230,290 1210,280" fill="#0a0f1e"/>
+    <rect x="1102" y="304" width="14" height="10" fill="#1a3a5e" opacity="0.5"/>
+    <rect x="1126" y="304" width="14" height="10" fill="#0d2040" opacity="0.8"/>
+    <rect x="1150" y="304" width="14" height="10" fill="#1a3a5e" opacity="0.3"/>
+    <rect x="1174" y="304" width="14" height="10" fill="#0d2040" opacity="0.6"/>
+    <rect x="1240" y="300" width="90" height="200" fill="#111c35"/>
+    <polygon points="1240,300 1275,280 1310,290 1330,300" fill="#111c35"/>
+    <rect x="1250" y="324" width="12" height="9" fill="#1a3a5e" opacity="0.7"/>
+    <rect x="1272" y="324" width="12" height="9" fill="#0d2040" opacity="0.4"/>
+    <rect x="1294" y="324" width="12" height="9" fill="#1a3a5e" opacity="0.6"/>
+    <rect x="1350" y="320" width="50" height="180" fill="#111c35"/>
+    <!-- Rubble/ground -->
+    <rect x="0" y="460" width="1400" height="40" fill="#0d1428"/>
+    <!-- rubble pieces -->
+    <polygon points="80,460 120,445 150,460" fill="#111c35"/>
+    <polygon points="200,460 240,448 270,460" fill="#0d1e3a"/>
+    <polygon points="400,460 430,450 460,460" fill="#111c35"/>
+    <polygon points="600,460 650,448 680,460" fill="#0d1e3a"/>
+    <polygon points="900,460 940,452 970,460" fill="#111c35"/>
+    <polygon points="1100,460 1140,447 1180,460" fill="#0d1e3a"/>
+    <polygon points="1300,460 1340,452 1370,460" fill="#111c35"/>
+    <!-- Ground fade -->
+    <rect x="0" y="450" width="1400" height="50" fill="url(#cityground)"/>
+    <defs>
+      <linearGradient id="cityground" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0a0f1e" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#0a0f1e" stop-opacity="1"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Dust particles (JS generated) -->
+  <div id="particles"></div>
+
+  <!-- Hero content -->
+  <div class="hero-content">
+    <span class="hero-tag">Plataforma Educativa Interactiva</span>
+    <h1 class="hero-title">MIND<br><span>ALERT</span></h1>
+
+    <!-- Brain SVG -->
+    <div id="brain-container" onclick="document.getElementById('cerebro').scrollIntoView({behavior:'smooth'})">
+      <svg id="brain-svg" viewBox="0 0 280 240" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="bg1" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#2563c4" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#0a0f1e" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="brainFill" x1="0" y1="0" x2="0.5" y2="1">
+            <stop offset="0%" stop-color="#1e3a6e"/>
+            <stop offset="100%" stop-color="#0f2040"/>
+          </linearGradient>
+          <linearGradient id="brainFill2" x1="1" y1="0" x2="0.5" y2="1">
+            <stop offset="0%" stop-color="#1a3060"/>
+            <stop offset="100%" stop-color="#0d1a35"/>
+          </linearGradient>
+          <filter id="bglow">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+          </filter>
+        </defs>
+        <ellipse cx="140" cy="115" rx="110" ry="90" fill="url(#bg1)"/>
+        <!-- LEFT HEMISPHERE -->
+        <path d="M140,60 C110,55 80,58 60,70 C35,85 28,105 32,125 C36,148 50,162 68,170 C88,178 110,178 130,175 C136,174 140,172 140,170 L140,60 Z" fill="url(#brainFill)" stroke="#2563c4" stroke-width="1.5" opacity="0.9"/>
+        <!-- RIGHT HEMISPHERE -->
+        <path d="M140,60 C170,55 200,58 220,70 C245,85 252,105 248,125 C244,148 230,162 212,170 C192,178 170,178 150,175 C144,174 140,172 140,170 L140,60 Z" fill="url(#brainFill2)" stroke="#1a4a8a" stroke-width="1.5" opacity="0.9"/>
+        <!-- Fissure center -->
+        <line x1="140" y1="60" x2="140" y2="170" stroke="#0a0f1e" stroke-width="2.5"/>
+        <!-- Brain folds LEFT -->
+        <path d="M75,80 Q85,75 95,82 Q88,90 78,88 Z" fill="none" stroke="#3b7fe0" stroke-width="1" opacity="0.7"/>
+        <path d="M55,95 Q65,88 78,94 Q70,104 58,102 Z" fill="none" stroke="#3b7fe0" stroke-width="1" opacity="0.6"/>
+        <path d="M42,115 Q55,108 70,115 Q62,126 48,123 Z" fill="none" stroke="#2563c4" stroke-width="1" opacity="0.7"/>
+        <path d="M48,138 Q62,130 76,137 Q68,148 53,145 Z" fill="none" stroke="#3b7fe0" stroke-width="1" opacity="0.6"/>
+        <path d="M65,157 Q78,148 92,155 Q84,166 70,164 Z" fill="none" stroke="#2563c4" stroke-width="1" opacity="0.7"/>
+        <path d="M90,90 Q103,83 115,90 Q108,100 96,98 Z" fill="none" stroke="#3b7fe0" stroke-width="1" opacity="0.5"/>
+        <path d="M85,115 Q98,107 112,114 Q105,125 92,122 Z" fill="none" stroke="#2563c4" stroke-width="1" opacity="0.6"/>
+        <path d="M92,140 Q105,132 118,139 Q111,150 98,147 Z" fill="none" stroke="#3b7fe0" stroke-width="1" opacity="0.5"/>
+        <!-- Brain folds RIGHT -->
+        <path d="M205,80 Q195,75 185,82 Q192,90 202,88 Z" fill="none" stroke="#3b7fe0" stroke-width="1" opacity="0.7"/>
+        <path d="M225,95 Q215,88 202,94 Q210,104 222,102 Z" fill="none" stroke="#3b7fe0" stroke-width="1" opacity="0.6"/>
+        <path d="M238,115 Q225,108 210,115 Q218,126 232,123 Z" fill="none" stroke="#2563c4" stroke-width="1" opacity="0.7"/>
+        <path d="M232,138 Q218,130 204,137 Q212,148 227,145 Z" fill="none" stroke="#3b7fe0" stroke-width="1" opacity="0.6"/>
+        <path d="M215,157 Q202,148 188,155 Q196,166 210,164 Z" fill="none" stroke="#2563c4" stroke-width="1" opacity="0.7"/>
+        <path d="M190,90 Q177,83 165,90 Q172,100 184,98 Z" fill="none" stroke="#3b7fe0" stroke-width="1" opacity="0.5"/>
+        <path d="M195,115 Q182,107 168,114 Q175,125 188,122 Z" fill="none" stroke="#2563c4" stroke-width="1" opacity="0.6"/>
+        <path d="M188,140 Q175,132 162,139 Q169,150 182,147 Z" fill="none" stroke="#3b7fe0" stroke-width="1" opacity="0.5"/>
+        <!-- Damage cracks -->
+        <path d="M90,72 L82,88 L95,96 L80,108" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3,2" opacity="0.6"/>
+        <path d="M185,85 L192,100 L183,112 L195,128" fill="none" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="3,2" opacity="0.5"/>
+        <path d="M120,155 L115,168 L125,178" fill="none" stroke="#ef4444" stroke-width="1" stroke-dasharray="2,2" opacity="0.55"/>
+        <!-- Damage spots -->
+        <circle cx="85" cy="96" r="4" fill="#ef4444" opacity="0.35"/>
+        <circle cx="190" cy="112" r="3.5" fill="#f59e0b" opacity="0.4"/>
+        <circle cx="118" cy="165" r="3" fill="#ef4444" opacity="0.3"/>
+        <!-- Stem -->
+        <path d="M125,170 C120,185 118,200 120,215 L160,215 C162,200 160,185 155,170" fill="url(#brainFill)" stroke="#2563c4" stroke-width="1"/>
+        <!-- Neural signals (glowing dots) -->
+        <circle cx="70" cy="120" r="2.5" fill="#22d3ee" opacity="0.8">
+          <animate attributeName="opacity" values="0.8;0.2;0.8" dur="1.8s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="105" cy="95" r="2" fill="#3b7fe0" opacity="0.7">
+          <animate attributeName="opacity" values="0.7;0.1;0.7" dur="2.2s" repeatCount="indefinite" begin="0.3s"/>
+        </circle>
+        <circle cx="175" cy="130" r="2.5" fill="#22d3ee" opacity="0.6">
+          <animate attributeName="opacity" values="0.6;0.1;0.6" dur="1.5s" repeatCount="indefinite" begin="0.7s"/>
+        </circle>
+        <circle cx="210" cy="100" r="2" fill="#3b7fe0" opacity="0.8">
+          <animate attributeName="opacity" values="0.8;0.2;0.8" dur="2s" repeatCount="indefinite" begin="1s"/>
+        </circle>
+        <circle cx="135" cy="145" r="1.8" fill="#22d3ee" opacity="0.7">
+          <animate attributeName="opacity" values="0.7;0.1;0.7" dur="2.4s" repeatCount="indefinite" begin="0.5s"/>
+        </circle>
+        <!-- Neural paths -->
+        <path d="M70,120 Q88,112 105,95" fill="none" stroke="#3b7fe0" stroke-width="0.8" opacity="0.4" stroke-dasharray="4,3"/>
+        <path d="M105,95 Q120,118 135,145" fill="none" stroke="#2563c4" stroke-width="0.8" opacity="0.35" stroke-dasharray="4,3"/>
+        <path d="M175,130 Q195,115 210,100" fill="none" stroke="#3b7fe0" stroke-width="0.8" opacity="0.4" stroke-dasharray="4,3"/>
+        <!-- "EXPLORAR" label -->
+        <text x="140" y="233" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="10" fill="#3b7fe0" letter-spacing="3" opacity="0.8">EXPLORAR</text>
+      </svg>
+      <!-- Hotspots -->
+      <div class="brain-hotspot" style="left:22%;top:38%;--dot:var(--blue-glow)" title="Corteza prefrontal"></div>
+      <div class="brain-hotspot" style="right:22%;top:44%;--dot:var(--blue-glow)" title="Sistema límbico"></div>
+      <div class="brain-hotspot" style="left:40%;top:66%;--dot:var(--red-alert)" title="Zona de daño"></div>
+    </div>
+
+    <p class="hero-subtitle">Descubre cómo los trastornos mentales y el consumo de sustancias transforman el cerebro, el cuerpo y la vida social. Ciencia real. Conciencia real.</p>
+
+    <nav class="nav-grid">
+      <div class="nav-card" style="--card-accent:#3b7fe0" onclick="document.getElementById('cerebro').scrollIntoView({behavior:'smooth'})">
+        <span class="nav-card-icon">🧠</span>
+        <span class="nav-card-label">Cerebro</span>
+      </div>
+      <div class="nav-card" style="--card-accent:#ef4444" onclick="document.getElementById('alimenticios').scrollIntoView({behavior:'smooth'})">
+        <span class="nav-card-icon">🫀</span>
+        <span class="nav-card-label">Cuerpo</span>
+      </div>
+      <div class="nav-card" style="--card-accent:#f59e0b" onclick="document.getElementById('social').scrollIntoView({behavior:'smooth'})">
+        <span class="nav-card-icon">🏙️</span>
+        <span class="nav-card-label">Sociedad</span>
+      </div>
+      <div class="nav-card" style="--card-accent:#10b981" onclick="document.getElementById('minijuego').scrollIntoView({behavior:'smooth'})">
+        <span class="nav-card-icon">🎮</span>
+        <span class="nav-card-label">Simulador</span>
+      </div>
+    </nav>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-arrow"></div>
+    <span>Explorar</span>
+  </div>
+</section>
+
+<!-- ══════════════════════════
+   SECCIÓN CEREBRO
+══════════════════════════ -->
+<section class="section" id="cerebro">
+  <div class="section-inner">
+    <span class="section-tag">Neurociencia</span>
+    <h2 class="section-title">Daño cerebral:<br>invisible pero devastador</h2>
+    <div class="divider"></div>
+    <p class="section-desc">El cerebro humano es extremadamente vulnerable. Explora cómo cada sustancia o trastorno altera sus regiones específicas, la producción de neurotransmisores y la estructura neuronal.</p>
+
+    <div class="brain-viz-wrapper">
+      <div class="brain-diagram-container">
+        <div class="substance-tabs" id="brain-tabs">
+          <button class="stab active" onclick="selectBrainTab(this,'alcohol')">Alcohol</button>
+          <button class="stab" onclick="selectBrainTab(this,'drogas')">Drogas</button>
+          <button class="stab" onclick="selectBrainTab(this,'tabaco')">Tabaco</button>
+          <button class="stab" onclick="selectBrainTab(this,'anorexia')">Anorexia</button>
+          <button class="stab" onclick="selectBrainTab(this,'bulimia')">Bulimia</button>
+        </div>
+        <svg viewBox="0 0 320 280" width="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="brainbg2" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#1a3060" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#0a0f1e" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="regionglow"><feGaussianBlur stdDeviation="4" result="b"/><feComposite in="SourceGraphic" in2="b" operator="over"/></filter>
+          </defs>
+          <ellipse cx="160" cy="135" rx="130" ry="105" fill="url(#brainbg2)"/>
+          <!-- LEFT HEMISPHERE -->
+          <path d="M160,65 C128,60 95,63 72,77 C45,93 38,116 42,140 C47,168 64,184 84,194 C106,205 132,205 152,201 C158,200 160,197 160,195 L160,65 Z" fill="#1a2d52" stroke="#2563c4" stroke-width="1.2"/>
+          <!-- RIGHT HEMISPHERE -->
+          <path d="M160,65 C192,60 225,63 248,77 C275,93 282,116 278,140 C273,168 256,184 236,194 C214,205 188,205 168,201 C162,200 160,197 160,195 L160,65 Z" fill="#152340" stroke="#1a4070" stroke-width="1.2"/>
+          <!-- Fissure -->
+          <line x1="160" y1="65" x2="160" y2="195" stroke="#0a0f1e" stroke-width="2"/>
+          <!-- Brain folds simplified -->
+          <path d="M80,90 Q95,83 108,90" fill="none" stroke="#3b7fe0" stroke-width="1.2" opacity="0.5"/>
+          <path d="M60,112 Q77,104 94,111" fill="none" stroke="#2563c4" stroke-width="1.2" opacity="0.55"/>
+          <path d="M50,138 Q68,129 87,136" fill="none" stroke="#3b7fe0" stroke-width="1.2" opacity="0.5"/>
+          <path d="M58,163 Q75,154 93,161" fill="none" stroke="#2563c4" stroke-width="1.2" opacity="0.5"/>
+          <path d="M99,84 Q114,76 130,83" fill="none" stroke="#3b7fe0" stroke-width="1" opacity="0.4"/>
+          <path d="M240,90 Q225,83 212,90" fill="none" stroke="#3b7fe0" stroke-width="1.2" opacity="0.5"/>
+          <path d="M260,112 Q243,104 226,111" fill="none" stroke="#2563c4" stroke-width="1.2" opacity="0.55"/>
+          <path d="M270,138 Q252,129 233,136" fill="none" stroke="#3b7fe0" stroke-width="1.2" opacity="0.5"/>
+          <path d="M262,163 Q245,154 227,161" fill="none" stroke="#2563c4" stroke-width="1.2" opacity="0.5"/>
+          <path d="M221,84 Q206,76 190,83" fill="none" stroke="#3b7fe0" stroke-width="1" opacity="0.4"/>
+          <!-- Stem -->
+          <path d="M143,195 C140,210 138,225 140,240 L180,240 C182,225 180,210 177,195" fill="#152340" stroke="#2563c4" stroke-width="1"/>
+          <!-- DAMAGE REGIONS — controlled by JS -->
+          <g id="region-prefrontal">
+            <ellipse cx="100" cy="90" rx="32" ry="24" fill="#ef4444" opacity="0"/>
+            <ellipse cx="220" cy="90" rx="28" ry="22" fill="#ef4444" opacity="0"/>
+          </g>
+          <g id="region-limbic">
+            <ellipse cx="160" cy="155" rx="35" ry="25" fill="#f59e0b" opacity="0"/>
+          </g>
+          <g id="region-cerebellum">
+            <ellipse cx="160" cy="195" rx="30" ry="18" fill="#ef4444" opacity="0"/>
+          </g>
+          <g id="region-hippocampus">
+            <ellipse cx="125" cy="145" rx="22" ry="14" fill="#a855f7" opacity="0"/>
+            <ellipse cx="195" cy="145" rx="22" ry="14" fill="#a855f7" opacity="0"/>
+          </g>
+          <g id="region-reward">
+            <ellipse cx="160" cy="130" rx="28" ry="20" fill="#22d3ee" opacity="0"/>
+          </g>
+          <!-- Region labels -->
+          <text id="label-prefrontal" x="100" y="64" text-anchor="middle" fill="#ef4444" font-size="9" font-family="'DM Sans',sans-serif" opacity="0">CÓRTEX PREFRONTAL</text>
+          <text id="label-limbic" x="200" y="154" text-anchor="middle" fill="#f59e0b" font-size="9" font-family="'DM Sans',sans-serif" opacity="0">SISTEMA LÍMBICO</text>
+          <text id="label-cerebellum" x="220" y="205" text-anchor="middle" fill="#ef4444" font-size="9" font-family="'DM Sans',sans-serif" opacity="0">CEREBELO</text>
+          <text id="label-hippocampus" x="100" y="172" text-anchor="middle" fill="#a855f7" font-size="9" font-family="'DM Sans',sans-serif" opacity="0">HIPOCAMPO</text>
+          <text id="label-reward" x="200" y="122" text-anchor="middle" fill="#22d3ee" font-size="9" font-family="'DM Sans',sans-serif" opacity="0">CIRCUITO DE<tspan x="200" dy="11">RECOMPENSA</tspan></text>
+        </svg>
+      </div>
+
+      <div class="brain-info-panel" id="brain-info-panel">
+        <div class="brain-info-title" id="brain-substance-name">Alcohol</div>
+        <p style="font-size:13px;color:var(--text-mid);margin-bottom:20px;line-height:1.6;font-weight:300" id="brain-substance-desc">El alcohol es un depresor del sistema nervioso central. Incluso el consumo moderado crónico reduce el volumen de materia gris y blanca, interfiere con la producción de GABA y glutamato, y deteriora funciones cognitivas superiores.</p>
+        <div class="damage-stat">
+          <span class="damage-stat-label">Corteza prefrontal</span>
+          <div class="damage-bar-wrap">
+            <div class="damage-bar"><div class="damage-fill" id="dbf-1" style="width:75%;background:#ef4444"></div></div>
+            <span class="damage-val" id="dbv-1" style="color:#ef4444">75%</span>
+          </div>
+        </div>
+        <div class="damage-stat">
+          <span class="damage-stat-label">Hipocampo</span>
+          <div class="damage-bar-wrap">
+            <div class="damage-bar"><div class="damage-fill" id="dbf-2" style="width:68%;background:#f59e0b"></div></div>
+            <span class="damage-val" id="dbv-2" style="color:#f59e0b">68%</span>
+          </div>
+        </div>
+        <div class="damage-stat">
+          <span class="damage-stat-label">Sistema límbico</span>
+          <div class="damage-bar-wrap">
+            <div class="damage-bar"><div class="damage-fill" id="dbf-3" style="width:58%;background:#f59e0b"></div></div>
+            <span class="damage-val" id="dbv-3" style="color:#f59e0b">58%</span>
+          </div>
+        </div>
+        <div class="damage-stat">
+          <span class="damage-stat-label">Cerebelo</span>
+          <div class="damage-bar-wrap">
+            <div class="damage-bar"><div class="damage-fill" id="dbf-4" style="width:82%;background:#ef4444"></div></div>
+            <span class="damage-val" id="dbv-4" style="color:#ef4444">82%</span>
+          </div>
+        </div>
+        <div class="damage-stat">
+          <span class="damage-stat-label">Circuito de recompensa</span>
+          <div class="damage-bar-wrap">
+            <div class="damage-bar"><div class="damage-fill" id="dbf-5" style="width:90%;background:#ef4444"></div></div>
+            <span class="damage-val" id="dbv-5" style="color:#ef4444">90%</span>
+          </div>
+        </div>
+        <div style="margin-top:24px;padding:16px;background:rgba(239,68,68,0.06);border-radius:10px;border:0.5px solid rgba(239,68,68,0.15)">
+          <p style="font-size:12px;color:var(--text-mid);line-height:1.6;font-weight:300" id="brain-fact">
+            <strong style="color:#ef4444;font-weight:500">Dato científico:</strong> El consumo crónico de alcohol reduce en hasta un 10% el volumen cerebral y provoca encefalopatía de Wernicke por deficiencia de vitamina B1. Fuente: NIAAA, 2023.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Substance cards -->
+    <div class="substance-cards">
+      <div class="scard" style="--scard-color:#ef4444;--scard-bg:rgba(239,68,68,0.08);--scard-border:rgba(239,68,68,0.2)">
+        <div class="scard-header">
+          <div class="scard-icon">🍺</div>
+          <div><div class="scard-name">Alcohol</div><div class="scard-type">Depresor del SNC</div></div>
+        </div>
+        <div class="scard-stats">
+          <div class="stat-chip"><div class="stat-chip-val" style="color:#ef4444">3M</div><div class="stat-chip-label">muertes anuales globales</div></div>
+          <div class="stat-chip"><div class="stat-chip-val" style="color:#f59e0b">–10%</div><div class="stat-chip-label">volumen cerebral reducido</div></div>
+          <div class="stat-chip"><div class="stat-chip-val" style="color:#ef4444">60+</div><div class="stat-chip-label">enfermedades asociadas</div></div>
+          <div class="stat-chip"><div class="stat-chip-val" style="color:#f59e0b">72h</div><div class="stat-chip-label">síndrome abstinencia</div></div>
+        </div>
+      </div>
+      <div class="scard" style="--scard-color:#a855f7;--scard-bg:rgba(168,85,247,0.08);--scard-border:rgba(168,85,247,0.2)">
+        <div class="scard-header">
+          <div class="scard-icon" style="background:rgba(168,85,247,0.1);border-color:rgba(168,85,247,0.25)">💊</div>
+          <div><div class="scard-name">Drogas</div><div class="scard-type">Estimulantes / Opioides / Alucinógenos</div></div>
+        </div>
+        <div class="scard-stats">
+          <div class="stat-chip"><div class="stat-chip-val" style="color:#a855f7">585K</div><div class="stat-chip-label">sobredosis mortales/año</div></div>
+          <div class="stat-chip"><div class="stat-chip-val" style="color:#f59e0b">700%</div><div class="stat-chip-label">dopamina artificial</div></div>
+          <div class="stat-chip"><div class="stat-chip-val" style="color:#a855f7">92%</div><div class="stat-chip-label">recaída sin tratamiento</div></div>
+          <div class="stat-chip"><div class="stat-chip-val" style="color:#ef4444">48h</div><div class="stat-chip-label">tiempo de dependencia</div></div>
+        </div>
+      </div>
+      <div class="scard" style="--scard-color:#f59e0b;--scard-bg:rgba(245,158,11,0.08);--scard-border:rgba(245,158,11,0.2)">
+        <div class="scard-header">
+          <div class="scard-icon" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.25)">🚬</div>
+          <div><div class="scard-name">Tabaco</div><div class="scard-type">Nicotina — estimulante adictivo</div></div>
+        </div>
+        <div class="scard-stats">
+          <div class="stat-chip"><div class="stat-chip-val" style="color:#ef4444">8M</div><div class="stat-chip-label">muertes anuales</div></div>
+          <div class="stat-chip"><div class="stat-chip-val" style="color:#f59e0b">7000</div><div class="stat-chip-label">químicos en el humo</div></div>
+          <div class="stat-chip"><div class="stat-chip-val" style="color:#ef4444">–5</div><div class="stat-chip-label">años de vida promedio</div></div>
+          <div class="stat-chip"><div class="stat-chip-val" style="color:#f59e0b">87%</div><div class="stat-chip-label">cánceres de pulmón</div></div>
+        </div>
+      </div>
+      <div class="scard" style="--scard-color:#22d3ee;--scard-bg:rgba(34,211,238,0.06);--scard-border:rgba(34,211,238,0.2)">
+        <div class="scard-header">
+          <div class="scard-icon" style="background:rgba(34,211,238,0.08);border-color:rgba(34,211,238,0.2)">🧩</div>
+          <div><div class="scard-name">Trastornos Alimenticios</div><div class="scard-type">Anorexia / Bulimia</div></div>
+        </div>
+        <div class="scard-stats">
+          <div class="stat-chip"><div class="stat-chip-val" style="color:#ef4444">20%</div><div class="stat-chip-label">mortalidad sin tratamiento</div></div>
+          <div class="stat-chip"><div class="stat-chip-val" style="color:#22d3ee">–40%</div><div class="stat-chip-label">materia gris en anorexia</div></div>
+          <div class="stat-chip"><div class="stat-chip-val" style="color:#f59e0b">70M</div><div class="stat-chip-label">personas afectadas</div></div>
+          <div class="stat-chip"><div class="stat-chip-val" style="color:#22d3ee">6–7</div><div class="stat-chip-label">años promedio sin diagnóstico</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════
+   SECCIÓN TRASTORNOS ALIMENTICIOS
+══════════════════════════ -->
+<section class="section" id="alimenticios">
+  <div class="section-inner">
+    <span class="section-tag">Daño físico sistémico</span>
+    <h2 class="section-title">El cuerpo bajo<br>el ataque interno</h2>
+    <div class="divider"></div>
+    <p class="section-desc">Los trastornos alimenticios y el consumo de sustancias no solo dañan la mente — deterioran órganos vitales de forma progresiva e irreversible si no se trata a tiempo.</p>
+
+    <div class="body-diagram-grid">
+      <div class="human-body-wrap">
+        <div class="body-selector">
+          <button class="body-btn active" onclick="selectDisorder(this,'anorexia')">Anorexia</button>
+          <button class="body-btn" onclick="selectDisorder(this,'bulimia')">Bulimia</button>
+          <button class="body-btn" onclick="selectDisorder(this,'alcohol2')">Alcohol</button>
+        </div>
+        <!-- Human body SVG schematic -->
+        <svg viewBox="0 0 200 380" width="160" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="bodygrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#1a3060" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="#0a0f1e" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- Body silhouette -->
+          <!-- Head -->
+          <ellipse cx="100" cy="38" rx="30" ry="36" fill="#152340" stroke="#2563c4" stroke-width="1"/>
+          <!-- Neck -->
+          <rect x="88" y="70" width="24" height="18" fill="#152340" stroke="#2563c4" stroke-width="1"/>
+          <!-- Torso -->
+          <path d="M65,88 L45,160 L55,200 L145,200 L155,160 L135,88 Z" fill="#0f1e38" stroke="#2563c4" stroke-width="1"/>
+          <!-- Arms -->
+          <path d="M65,88 L40,88 L30,160 L42,162 L50,100 L65,100 Z" fill="#152340" stroke="#1a4070" stroke-width="0.8"/>
+          <path d="M135,88 L160,88 L170,160 L158,162 L150,100 L135,100 Z" fill="#152340" stroke="#1a4070" stroke-width="0.8"/>
+          <!-- Hands -->
+          <ellipse cx="36" cy="168" rx="10" ry="14" fill="#152340" stroke="#1a4070" stroke-width="0.8"/>
+          <ellipse cx="164" cy="168" rx="10" ry="14" fill="#152340" stroke="#1a4070" stroke-width="0.8"/>
+          <!-- Legs -->
+          <path d="M70,200 L60,200 L48,310 L68,312 L78,220 Z" fill="#152340" stroke="#1a4070" stroke-width="0.8"/>
+          <path d="M130,200 L140,200 L152,310 L132,312 L122,220 Z" fill="#152340" stroke="#1a4070" stroke-width="0.8"/>
+          <!-- Feet -->
+          <ellipse cx="58" cy="318" rx="14" ry="10" fill="#152340" stroke="#1a4070" stroke-width="0.8"/>
+          <ellipse cx="142" cy="318" rx="14" ry="10" fill="#152340" stroke="#1a4070" stroke-width="0.8"/>
+
+          <!-- INTERNAL ORGANS -->
+          <!-- Heart -->
+          <g id="organ-heart">
+            <path d="M88,108 C88,100 80,96 76,102 C72,108 74,116 88,124 C102,116 104,108 100,102 C96,96 88,100 88,108 Z" fill="#ef4444" opacity="0.5"/>
+          </g>
+          <!-- Lungs -->
+          <g id="organ-lungs">
+            <ellipse cx="78" cy="132" rx="15" ry="22" fill="#3b7fe0" opacity="0.4"/>
+            <ellipse cx="118" cy="132" rx="15" ry="22" fill="#3b7fe0" opacity="0.4"/>
+          </g>
+          <!-- Stomach -->
+          <ellipse id="organ-stomach" cx="95" cy="162" rx="18" ry="14" fill="#22d3ee" opacity="0.35"/>
+          <!-- Liver -->
+          <path id="organ-liver" d="M110,155 C120,152 132,155 132,166 C132,176 122,180 110,178 C100,176 95,170 95,164 Z" fill="#f59e0b" opacity="0.35"/>
+          <!-- Kidneys -->
+          <ellipse id="organ-kidney-l" cx="82" cy="180" rx="9" ry="14" fill="#a855f7" opacity="0.35"/>
+          <ellipse id="organ-kidney-r" cx="115" cy="180" rx="9" ry="14" fill="#a855f7" opacity="0.35"/>
+          <!-- Intestines simplified -->
+          <path id="organ-intestine" d="M78,196 Q98,188 115,196 Q132,204 110,210 Q90,216 78,210 Q65,204 78,196 Z" fill="#10b981" opacity="0.3"/>
+          <!-- Brain indicator -->
+          <ellipse id="organ-brain" cx="100" cy="32" rx="22" ry="20" fill="#60a5fa" opacity="0.25"/>
+
+          <!-- DAMAGE INDICATORS — shown/hidden by JS -->
+          <g id="damage-indicators">
+            <!-- Heart damage -->
+            <circle id="dmg-heart" cx="88" cy="113" r="6" fill="#ef4444" opacity="0" >
+              <animate attributeName="opacity" values="0.8;0.2;0.8" dur="1.2s" repeatCount="indefinite"/>
+              <animate attributeName="r" values="5;8;5" dur="1.2s" repeatCount="indefinite"/>
+            </circle>
+            <!-- Bone damage -->
+            <circle id="dmg-bone" cx="52" cy="255" r="5" fill="#f59e0b" opacity="0"/>
+            <!-- Kidney damage -->
+            <circle id="dmg-kidney" cx="115" cy="180" r="7" fill="#ef4444" opacity="0">
+              <animate attributeName="opacity" values="0.7;0.2;0.7" dur="1.5s" repeatCount="indefinite"/>
+            </circle>
+            <!-- Liver damage -->
+            <circle id="dmg-liver" cx="118" cy="165" r="7" fill="#ef4444" opacity="0">
+              <animate attributeName="opacity" values="0.8;0.2;0.8" dur="1.3s" repeatCount="indefinite"/>
+            </circle>
+            <!-- Stomach damage -->
+            <circle id="dmg-stomach" cx="95" cy="162" r="7" fill="#f59e0b" opacity="0">
+              <animate attributeName="opacity" values="0.6;0.1;0.6" dur="1.6s" repeatCount="indefinite"/>
+            </circle>
+            <!-- Lung damage -->
+            <circle id="dmg-lung" cx="118" cy="126" r="7" fill="#ef4444" opacity="0">
+              <animate attributeName="opacity" values="0.7;0.2;0.7" dur="1.4s" repeatCount="indefinite"/>
+            </circle>
+            <!-- Brain damage -->
+            <circle id="dmg-brain" cx="100" cy="30" r="10" fill="#ef4444" opacity="0">
+              <animate attributeName="opacity" values="0.6;0.1;0.6" dur="1.8s" repeatCount="indefinite"/>
+            </circle>
+          </g>
+        </svg>
+        <p style="font-size:11px;color:var(--text-dim);text-align:center;margin-top:12px;letter-spacing:0.3px">Haz clic en los órganos</p>
+      </div>
+
+      <div class="organs-panel" id="organs-panel">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════
+   SECCIÓN IMPACTO SOCIAL
+══════════════════════════ -->
+<section class="section" id="social">
+  <div class="section-inner">
+    <span class="section-tag">Deterioro Social</span>
+    <h2 class="section-title">La ciudad que<br>se desmorona</h2>
+    <div class="divider"></div>
+    <p class="section-desc">El impacto de los trastornos mentales y el consumo de sustancias trasciende al individuo — erosiona familias, comunidades y estructuras sociales enteras.</p>
+
+    <div class="timeline-wrap">
+      <div class="timeline-line"></div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <span class="timeline-year">Etapa 1 — Inicio</span>
+          <div class="timeline-title">Aislamiento gradual</div>
+          <p class="timeline-text">El usuario comienza a priorizar la sustancia o el trastorno sobre relaciones sociales. Las salidas disminuyen, las mentiras aumentan. Los amigos notonan el cambio pero no entienden qué está pasando.</p>
+        </div>
+        <div class="timeline-card">
+          <span class="timeline-year">Impacto familiar</span>
+          <div class="timeline-title">Tensión en el hogar</div>
+          <p class="timeline-text">Los familiares desarrollan codependencia. El 68% de familias con un miembro adicto reportan violencia doméstica o disfunción severa. Los hijos de padres adictos tienen 4x más riesgo de desarrollar adicción. (SAMHSA, 2022)</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:#f59e0b;box-shadow:0 0 8px rgba(245,158,11,0.5)"></div>
+        <div class="timeline-card">
+          <span class="timeline-year">Etapa 2 — Escalada</span>
+          <div class="timeline-title">Pérdida laboral y económica</div>
+          <p class="timeline-text">El ausentismo laboral aumenta en un 33%. El rendimiento cae dramáticamente. La persona gasta entre 40-80% de sus ingresos en la sustancia. Los gastos médicos se triplican respecto al promedio poblacional.</p>
+        </div>
+        <div class="timeline-card">
+          <span class="timeline-year">Impacto económico</span>
+          <div class="timeline-title">Costo para la sociedad</div>
+          <p class="timeline-text">El abuso de sustancias cuesta a México más de 300,000 millones de pesos anuales en productividad perdida, atención médica y seguridad pública. El costo individual acumulado puede superar $2 millones de pesos en 10 años.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:#ef4444;box-shadow:0 0 8px rgba(239,68,68,0.5)"></div>
+        <div class="timeline-card">
+          <span class="timeline-year">Etapa 3 — Crisis</span>
+          <div class="timeline-title">Ruptura social total</div>
+          <p class="timeline-text">Divorcio, pérdida de custodia, desempleo prolongado, endeudamiento grave. El 40% llega a situación de calle. Las redes de apoyo se han agotado. El estigma social impide buscar ayuda en el 62% de los casos.</p>
+        </div>
+        <div class="timeline-card">
+          <span class="timeline-year">Impacto criminal</span>
+          <div class="timeline-title">Vínculo con el crimen</div>
+          <p class="timeline-text">El 80% de los delitos en México tienen relación directa o indirecta con el consumo de sustancias. Las cárceles concentran entre 60-80% de personas con problemas de adicción activa no tratada, perpetuando el ciclo.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:#10b981;box-shadow:0 0 8px rgba(16,185,129,0.5)"></div>
+        <div class="timeline-card">
+          <span class="timeline-year">Etapa 4 — Recuperación</span>
+          <div class="timeline-title">El camino de regreso</div>
+          <p class="timeline-text">Con tratamiento adecuado, el 40-60% logra recuperación sostenida. La rehabilitación tarda en promedio 3-5 años. El apoyo familiar y social aumenta un 60% las posibilidades de éxito a largo plazo.</p>
+        </div>
+        <div class="timeline-card" style="border-color:rgba(16,185,129,0.3)">
+          <span class="timeline-year" style="color:#10b981">Esperanza</span>
+          <div class="timeline-title">Recursos disponibles</div>
+          <p class="timeline-text">En México: CONADIC, CIJ, AA, NA. La detección temprana es el factor más determinante del éxito terapéutico. El tratamiento comunitario cuesta 12x menos que la hospitalización y tiene mejores tasas de éxito.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════
+   MINIJUEGO
+══════════════════════════ -->
+<section class="section" id="minijuego">
+  <div class="section-inner">
+    <span class="section-tag">Simulador Interactivo</span>
+    <h2 class="section-title">Toma de decisiones:<br>las consecuencias son reales</h2>
+    <div class="divider"></div>
+    <p class="section-desc">Experimenta cómo las decisiones cotidianas afectan tu salud, relaciones y futuro. Cada elección modifica tu estado de bienestar en tiempo real.</p>
+
+    <div class="game-container">
+      <div class="game-header">
+        <span class="game-title">Simulador de Consecuencias</span>
+        <div class="stats-row">
+          <div class="stat-pill"><div class="stat-pill-dot" style="background:#10b981"></div>Salud: <strong id="health-num" style="color:#10b981;margin-left:4px">100</strong></div>
+          <div class="stat-pill"><div class="stat-pill-dot" style="background:#3b7fe0"></div>Social: <strong id="social-num" style="color:#3b7fe0;margin-left:4px">100</strong></div>
+          <div class="stat-pill"><div class="stat-pill-dot" style="background:#f59e0b"></div>Mental: <strong id="mental-num" style="color:#f59e0b;margin-left:4px">100</strong></div>
+          <div class="stat-pill" style="margin-left:8px">Pregunta <strong id="q-num" style="margin-left:4px;color:var(--text-bright)">1</strong>/8</div>
+        </div>
+      </div>
+      <div class="game-body">
+        <div class="scenario-box">
+          <span class="scenario-label" id="scenario-context">Escenario</span>
+          <p class="scenario-text" id="scenario-text">Cargando escenario...</p>
+        </div>
+        <div class="choices-grid" id="choices-grid"></div>
+        <div class="game-feedback" id="game-feedback"></div>
+        <div class="health-bars">
+          <div>
+            <div class="hbar-label">Salud Física</div>
+            <div class="hbar-track"><div class="hbar-fill" id="hbar-health" style="width:100%;background:#10b981"></div></div>
+            <div class="hbar-val" style="color:#10b981" id="hbar-health-val">100</div>
+          </div>
+          <div>
+            <div class="hbar-label">Vida Social</div>
+            <div class="hbar-track"><div class="hbar-fill" id="hbar-social" style="width:100%;background:#3b7fe0"></div></div>
+            <div class="hbar-val" style="color:#3b7fe0" id="hbar-social-val">100</div>
+          </div>
+          <div>
+            <div class="hbar-label">Salud Mental</div>
+            <div class="hbar-track"><div class="hbar-fill" id="hbar-mental" style="width:100%;background:#f59e0b"></div></div>
+            <div class="hbar-val" style="color:#f59e0b" id="hbar-mental-val">100</div>
+          </div>
+        </div>
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">Siguiente escenario →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════
+   DATOS CIENTÍFICOS
+══════════════════════════ -->
+<section class="section" id="datos">
+  <div class="section-inner">
+    <span class="section-tag">Estadísticas Globales</span>
+    <h2 class="section-title">Los números<br>que cambian vidas</h2>
+    <div class="divider"></div>
+    <p class="section-desc">Datos verificados de la OMS, NIDA, CONADIC y publicaciones científicas revisadas por pares hasta 2024.</p>
+
+    <div class="stats-mega-grid">
+      <div class="mega-stat" style="--mstat-color:#ef4444">
+        <div class="mega-num" style="color:#ef4444">11<span class="mega-unit">M</span></div>
+        <p class="mega-label">Muertes anuales relacionadas con tabaco, alcohol y drogas combinados (OMS, 2023)</p>
+      </div>
+      <div class="mega-stat" style="--mstat-color:#f59e0b">
+        <div class="mega-num" style="color:#f59e0b">970<span class="mega-unit">M</span></div>
+        <p class="mega-label">Personas con algún trastorno mental en el mundo — 1 de cada 8 (OMS, 2023)</p>
+      </div>
+      <div class="mega-stat" style="--mstat-color:#22d3ee">
+        <div class="mega-num" style="color:#22d3ee">70<span class="mega-unit">M</span></div>
+        <p class="mega-label">Personas sufren trastornos alimenticios globalmente; el 20% sin tratamiento fallece</p>
+      </div>
+      <div class="mega-stat" style="--mstat-color:#a855f7">
+        <div class="mega-num" style="color:#a855f7">39<span class="mega-unit">M</span></div>
+        <p class="mega-label">Usuarios de drogas con trastorno por consumo de sustancias (UNODC, 2024)</p>
+      </div>
+      <div class="mega-stat" style="--mstat-color:#3b7fe0">
+        <div class="mega-num" style="color:#3b7fe0">284<span class="mega-unit">M</span></div>
+        <p class="mega-label">Personas afectadas por depresión — trastorno mental más prevalente del mundo</p>
+      </div>
+      <div class="mega-stat" style="--mstat-color:#10b981">
+        <div class="mega-num" style="color:#10b981">60<span class="mega-unit">%</span></div>
+        <p class="mega-label">De los afectados NO recibe ningún tipo de tratamiento o atención profesional</p>
+      </div>
+    </div>
+
+    <div class="chart-section" id="chart-section">
+      <div class="chart-title">Reducción del volumen cerebral por sustancia (% vs. cerebro sano)</div>
+      <div class="bar-chart">
+        <div class="bar-row">
+          <span class="bar-label">Heroína crónica</span>
+          <div class="bar-track"><div class="bar-fill-anim" id="bar1" style="width:82%;background:#a855f7"></div></div>
+          <span class="bar-val">-82%</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Metanfetamina</span>
+          <div class="bar-track"><div class="bar-fill-anim" id="bar2" style="width:76%;background:#ef4444"></div></div>
+          <span class="bar-val">-76%</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Alcohol severo</span>
+          <div class="bar-track"><div class="bar-fill-anim" id="bar3" style="width:68%;background:#3b7fe0"></div></div>
+          <span class="bar-val">-68%</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Cocaína crónica</span>
+          <div class="bar-track"><div class="bar-fill-anim" id="bar4" style="width:62%;background:#ef4444"></div></div>
+          <span class="bar-val">-62%</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Anorexia (5+ años)</span>
+          <div class="bar-track"><div class="bar-fill-anim" id="bar5" style="width:55%;background:#22d3ee"></div></div>
+          <span class="bar-val">-55%</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Tabaquismo crónico</span>
+          <div class="bar-track"><div class="bar-fill-anim" id="bar6" style="width:38%;background:#f59e0b"></div></div>
+          <span class="bar-val">-38%</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Bulimia activa</span>
+          <div class="bar-track"><div class="bar-fill-anim" id="bar7" style="width:30%;background:#22d3ee"></div></div>
+          <span class="bar-val">-30%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════
+   RECURSOS
+══════════════════════════ -->
+<section class="section" id="recursos">
+  <div class="section-inner">
+    <span class="section-tag">Ayuda disponible</span>
+    <h2 class="section-title">No estás solo.<br>Hay salida.</h2>
+    <div class="divider"></div>
+    <p class="section-desc">Si tú o alguien que conoces necesita ayuda, estos recursos están disponibles de forma gratuita y confidencial en México y Latinoamérica.</p>
+
+    <div class="help-cards">
+      <div class="help-card">
+        <span class="help-icon">📞</span>
+        <div class="help-name">CONADIC — Línea de la Vida</div>
+        <p class="help-desc">Centro Nacional para la Prevención y el Control de las Adicciones. Atención gratuita 24/7 para adicciones y salud mental en México.</p>
+        <div class="help-tel">800 911 2000</div>
+      </div>
+      <div class="help-card">
+        <span class="help-icon">🏥</span>
+        <div class="help-name">CIJ — Centros de Integración Juvenil</div>
+        <p class="help-desc">Red de 118 unidades en toda la República. Tratamiento profesional para adicciones, orientación familiar y programas preventivos.</p>
+        <div class="help-tel">55 5212-1212</div>
+      </div>
+      <div class="help-card">
+        <span class="help-icon">🧠</span>
+        <div class="help-name">SAPTEL — Salud Mental</div>
+        <p class="help-desc">Servicio de Atención Psicológica por Teléfono. Crisis emocionales, depresión, ansiedad y orientación terapéutica. Disponible las 24 horas.</p>
+        <div class="help-tel">55 5259-8121</div>
+      </div>
+      <div class="help-card">
+        <span class="help-icon">🌱</span>
+        <div class="help-name">Alcohólicos Anónimos</div>
+        <p class="help-desc">Red de apoyo mutuo presente en toda Latinoamérica. Grupos de autoayuda gratuitos, accesibles y confidenciales para recuperación del alcoholismo.</p>
+        <div class="help-tel">55 5761-0089</div>
+      </div>
+      <div class="help-card">
+        <span class="help-icon">💙</span>
+        <div class="help-name">ACAB — Trastornos Alimenticios</div>
+        <p class="help-desc">Asociación contra la Anorexia y la Bulimia. Orientación especializada, grupos de apoyo y derivación a profesionales especializados en TCA.</p>
+        <div class="help-tel">93 414-4848</div>
+      </div>
+      <div class="help-card">
+        <span class="help-icon">🔬</span>
+        <div class="help-name">Instituto Nacional de Psiquiatría</div>
+        <p class="help-desc">Centro de referencia nacional para diagnóstico y tratamiento de trastornos mentales graves. Investigación clínica y programas de rehabilitación.</p>
+        <div class="help-tel">55 4160-0000</div>
+      </div>
+    </div>
+
+    <div style="margin-top:48px;padding:32px;background:rgba(37,99,196,0.08);border:0.5px solid rgba(59,127,224,0.2);border-radius:16px;text-align:center">
+      <p style="font-size:22px;font-family:'Syne',sans-serif;font-weight:700;color:var(--text-bright);margin-bottom:12px">Pedir ayuda no es debilidad.<br><span style="color:var(--blue-light)">Es el primer acto de valentía.</span></p>
+      <p style="font-size:14px;color:var(--text-mid);font-weight:300;max-width:500px;margin:0 auto;line-height:1.7">La recuperación es posible. El cerebro tiene capacidad de neuroplasticidad. Con el tratamiento correcto, muchos de los daños descritos en esta plataforma son parcial o totalmente reversibles.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">Mind<span>Alert</span></div>
+  <p class="footer-text">Plataforma educativa de concienciación sobre salud mental y adicciones. Información basada en evidencia científica revisada por pares.</p>
+  <p class="footer-disclaimer">Esta plataforma tiene fines exclusivamente educativos y preventivos. No reemplaza el diagnóstico ni el tratamiento médico o psicológico profesional. Toda la información estadística está basada en publicaciones de la OMS, NIDA, CONADIC y otras instituciones científicas reconocidas (datos 2022–2024).</p>
+</footer>
+
+<script>
+/* ══════════════════════════════════════
+   NAVBAR SCROLL
+══════════════════════════════════════ */
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* ══════════════════════════════════════
+   DUST PARTICLES
+══════════════════════════════════════ */
+(function() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'dust-particle';
+    const s = Math.random() * 4 + 2;
+    p.style.cssText = `
+      width:${s}px;height:${s}px;
+      left:${Math.random() * 100}%;
+      animation-duration:${Math.random() * 12 + 10}s;
+      animation-delay:${Math.random() * 8}s;
+      opacity:${Math.random() * 0.4 + 0.1};
+    `;
+    container.appendChild(p);
+  }
+})();
+
+/* ══════════════════════════════════════
+   BRAIN TAB DATA
+══════════════════════════════════════ */
+const brainData = {
+  alcohol: {
+    name: 'Alcohol',
+    desc: 'El alcohol es un depresor del sistema nervioso central. Incluso el consumo moderado crónico reduce el volumen de materia gris y blanca, interfiere con GABA/glutamato y deteriora funciones cognitivas superiores.',
+    bars: [75, 68, 58, 82, 90],
+    colors: ['#ef4444','#f59e0b','#f59e0b','#ef4444','#ef4444'],
+    fact: 'El consumo crónico reduce hasta un 10% el volumen cerebral y provoca encefalopatía de Wernicke por deficiencia de vitamina B1. (NIAAA, 2023)',
+    factColor: '#ef4444',
+    regions: { prefrontal: 0.4, limbic: 0.35, cerebellum: 0.45, hippocampus: 0.3, reward: 0.5 }
+  },
+  drogas: {
+    name: 'Drogas (Cocaína/Metanfetamina)',
+    desc: 'Los estimulantes inundan el núcleo accumbens con dopamina — hasta 700% por encima de lo normal. El cerebro colapsa su sistema de recompensa natural, haciendo imposible sentir placer sin la sustancia.',
+    bars: [88, 72, 45, 60, 95],
+    colors: ['#ef4444','#a855f7','#f59e0b','#f59e0b','#ef4444'],
+    fact: 'La metanfetamina destruye el 50% de las terminaciones dopaminérgicas en el núcleo caudado. La recuperación completa puede tardar más de 2 años de abstinencia. (NIDA, 2023)',
+    factColor: '#a855f7',
+    regions: { prefrontal: 0.5, limbic: 0.3, cerebellum: 0.2, hippocampus: 0.35, reward: 0.6 }
+  },
+  tabaco: {
+    name: 'Tabaco / Nicotina',
+    desc: 'La nicotina activa receptores colinérgicos nicotínicos, generando dependencia en 48 horas. Reduce el flujo sanguíneo cerebral y aumenta el riesgo de accidente cerebrovascular en un 200%.',
+    bars: [35, 28, 22, 18, 55],
+    colors: ['#f59e0b','#f59e0b','#f59e0b','#22d3ee','#ef4444'],
+    fact: 'Fumadores crónicos presentan reducción significativa de materia gris en corteza insular y prefrontal, correlacionada con dificultades en regulación emocional. (Nature Neuroscience, 2022)',
+    factColor: '#f59e0b',
+    regions: { prefrontal: 0.2, limbic: 0.15, cerebellum: 0.1, hippocampus: 0.1, reward: 0.35 }
+  },
+  anorexia: {
+    name: 'Anorexia Nerviosa',
+    desc: 'La desnutrición severa altera la mielinización, reduce la materia gris en hasta un 40% y causa atrofia cortical global. La deficiencia de serotonina y neuropéptidos perpetúa la distorsión de imagen corporal.',
+    bars: [55, 62, 48, 70, 40],
+    colors: ['#22d3ee','#22d3ee','#22d3ee','#ef4444','#f59e0b'],
+    fact: 'Estudios de neuroimagen muestran reducción de hasta 20-25% de materia gris en regiones frontales con recuperación parcial tras la rehabilitación nutricional sostenida. (AJP, 2023)',
+    factColor: '#22d3ee',
+    regions: { prefrontal: 0.3, limbic: 0.35, cerebellum: 0.25, hippocampus: 0.4, reward: 0.2 }
+  },
+  bulimia: {
+    name: 'Bulimia Nerviosa',
+    desc: 'Los ciclos de atracón-purga alteran el eje HPA, el sistema serotoninérgico y las vías de control de impulsos. La deshidratación crónica provoca encogimiento neuronal y deterioro de la función ejecutiva.',
+    bars: [38, 45, 52, 35, 48],
+    colors: ['#22d3ee','#f59e0b','#f59e0b','#22d3ee','#f59e0b'],
+    fact: 'Pacientes con bulimia muestran hipofrontalidad (reducción de actividad prefrontal) y alteraciones en el circuito inhibitorio, explicando la dificultad para resistir impulsos. (Psychiatry Research, 2022)',
+    factColor: '#22d3ee',
+    regions: { prefrontal: 0.2, limbic: 0.3, cerebellum: 0.15, hippocampus: 0.2, reward: 0.3 }
+  }
+};
+
+const barLabels = ['Corteza prefrontal','Hipocampo','Sistema límbico','Cerebelo','Circuito de recompensa'];
+const regionMap = [
+  ['region-prefrontal','label-prefrontal'],
+  ['region-hippocampus','label-hippocampus'],
+  ['region-limbic','label-limbic'],
+  ['region-cerebellum','label-cerebellum'],
+  ['region-reward','label-reward']
+];
+
+function selectBrainTab(btn, key) {
+  document.querySelectorAll('.stab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const d = brainData[key];
+  document.getElementById('brain-substance-name').textContent = d.name;
+  document.getElementById('brain-substance-desc').textContent = d.desc;
+  document.getElementById('brain-fact').innerHTML = `<strong style="color:${d.factColor};font-weight:500">Dato científico:</strong> ${d.fact}`;
+  d.bars.forEach((v, i) => {
+    const fill = document.getElementById('dbf-'+(i+1));
+    const val = document.getElementById('dbv-'+(i+1));
+    if(fill) { fill.style.width = v+'%'; fill.style.background = d.colors[i]; }
+    if(val) { val.textContent = v+'%'; val.style.color = d.colors[i]; }
+  });
+  // Update brain regions
+  const rKeys = ['prefrontal','hippocampus','limbic','cerebellum','reward'];
+  regionMap.forEach(([rId, lId], i) => {
+    const rKey = rKeys[i];
+    const opacity = d.regions[rKey] || 0;
+    const rEls = document.querySelectorAll('#' + rId + ' ellipse');
+    rEls.forEach(el => el.style.opacity = opacity);
+    const lEl = document.getElementById(lId);
+    if(lEl) lEl.style.opacity = opacity > 0.15 ? 1 : 0;
+  });
+}
+selectBrainTab(document.querySelector('.stab'), 'alcohol');
+
+/* ══════════════════════════════════════
+   BODY / DISORDER DATA
+══════════════════════════════════════ */
+const disorderData = {
+  anorexia: {
+    organs: [
+      { name:'Cerebro', desc:'Atrofia cortical, reducción de materia gris 20–40%, alteraciones cognitivas y del estado de ánimo.', severity:'Severo', color:'#ef4444', dot:'#ef4444', dmg:'dmg-brain' },
+      { name:'Corazón', desc:'Bradicardia, arritmias por desequilibrio electrolítico. Principal causa de muerte en anorexia.', severity:'Crítico', color:'#ef4444', dot:'#ef4444', dmg:'dmg-heart' },
+      { name:'Huesos', desc:'Osteoporosis severa por falta de calcio. Fracturas patológicas. Densidad ósea de una persona de 70 años.', severity:'Alto', color:'#f59e0b', dot:'#f59e0b', dmg:'dmg-bone' },
+      { name:'Riñones', desc:'Insuficiencia renal por deshidratación. Nefrolitiasis. Fallo multiorgánico en estadios graves.', severity:'Severo', color:'#ef4444', dot:'#a855f7', dmg:'dmg-kidney' },
+      { name:'Intestinos', desc:'Gastroparesia, estreñimiento crónico, reducción de la motilidad intestinal por desnutrición.', severity:'Moderado', color:'#f59e0b', dot:'#10b981', dmg:'dmg-stomach' }
+    ]
+  },
+  bulimia: {
+    organs: [
+      { name:'Esófago', desc:'Esofagitis crónica, desgarro de Mallory-Weiss por purgas repetidas. Riesgo de perforación.', severity:'Crítico', color:'#ef4444', dot:'#22d3ee', dmg:'dmg-stomach' },
+      { name:'Corazón', desc:'Hipopotasemia severa causa arritmias potencialmente fatales. Miocardiopatía en casos crónicos.', severity:'Severo', color:'#ef4444', dot:'#ef4444', dmg:'dmg-heart' },
+      { name:'Glándulas parótidas', desc:'Hipertrofia bilateral por vómitos frecuentes. "Cara de ardilla". Alteración de enzimas digestivas.', severity:'Moderado', color:'#f59e0b', dot:'#f59e0b', dmg:'dmg-lung' },
+      { name:'Riñones', desc:'Alcalosis metabólica, hipopotasemia crónica. Insuficiencia renal en casos avanzados.', severity:'Alto', color:'#ef4444', dot:'#a855f7', dmg:'dmg-kidney' },
+      { name:'Estómago', desc:'Dilatación gástrica aguda, reflujo severo, gastroparesia. El ácido estomacal erosiona el esmalte dental.', severity:'Alto', color:'#f59e0b', dot:'#22d3ee', dmg:'dmg-stomach' }
+    ]
+  },
+  alcohol2: {
+    organs: [
+      { name:'Hígado', desc:'Esteatosis → hepatitis → cirrosis → cáncer. El hígado procesa el 95% del alcohol. Daño irreversible.', severity:'Crítico', color:'#ef4444', dot:'#f59e0b', dmg:'dmg-liver' },
+      { name:'Cerebro', desc:'Encefalopatía de Wernicke, demencia alcohólica, neuropatía periférica por neurotoxicidad.', severity:'Severo', color:'#ef4444', dot:'#60a5fa', dmg:'dmg-brain' },
+      { name:'Corazón', desc:'Miocardiopatía alcohólica, hipertensión, arritmias. El alcohol daña directamente las fibras cardíacas.', severity:'Severo', color:'#ef4444', dot:'#ef4444', dmg:'dmg-heart' },
+      { name:'Páncreas', desc:'Pancreatitis aguda y crónica. El alcohol es la segunda causa más común de pancreatitis.', severity:'Alto', color:'#f59e0b', dot:'#22d3ee', dmg:'dmg-stomach' },
+      { name:'Pulmones', desc:'Mayor susceptibilidad a neumonía y tuberculosis. El alcohol suprime el sistema inmunológico pulmonar.', severity:'Moderado', color:'#f59e0b', dot:'#3b7fe0', dmg:'dmg-lung' }
+    ]
+  }
+};
+
+const severityColors = {'Crítico':'rgba(239,68,68,0.2)','Severo':'rgba(239,68,68,0.12)','Alto':'rgba(245,158,11,0.15)','Moderado':'rgba(34,211,238,0.1)'};
+const severityText = {'Crítico':'#ef4444','Severo':'#ef4444','Alto':'#f59e0b','Moderado':'#22d3ee'};
+
+function selectDisorder(btn, key) {
+  document.querySelectorAll('.body-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const data = disorderData[key];
+  const panel = document.getElementById('organs-panel');
+  panel.innerHTML = '';
+  // Hide all damage indicators
+  document.querySelectorAll('[id^="dmg-"]').forEach(el => el.style.opacity = '0');
+  data.organs.forEach(organ => {
+    const row = document.createElement('div');
+    row.className = 'organ-row';
+    row.innerHTML = `
+      <div class="organ-dot" style="background:${organ.dot}"></div>
+      <div>
+        <div class="organ-name">${organ.name}</div>
+        <div class="organ-desc">${organ.desc}</div>
+      </div>
+      <span class="severity-badge" style="background:${severityColors[organ.severity]};color:${severityText[organ.severity]}">${organ.severity}</span>
+    `;
+    row.addEventListener('mouseenter', () => {
+      const dmg = document.getElementById(organ.dmg);
+      if(dmg) dmg.style.opacity = '1';
+    });
+    row.addEventListener('mouseleave', () => {
+      const dmg = document.getElementById(organ.dmg);
+      if(dmg) dmg.style.opacity = '0';
+    });
+    panel.appendChild(row);
+  });
+}
+selectDisorder(document.querySelector('.body-btn'), 'anorexia');
+
+/* ══════════════════════════════════════
+   MINIJUEGO
+══════════════════════════════════════ */
+const questions = [
+  {
+    context: 'Fin de semana universitario',
+    text: 'Tus amigos te ofrecen alcohol en una fiesta. Es la primera vez. Llevan tiempo presionándote diciéndote "todos lo hacen". ¿Qué decides?',
+    choices: [
+      { text: 'Aceptas para no sentirte excluido', health: -5, social: 5, mental: -10, correct: false },
+      { text: 'Rechazas con firmeza y buscas opciones sin alcohol', health: 0, social: -2, mental: 10, correct: true },
+      { text: 'Solo tomas un poco para "probar"', health: -3, social: 3, mental: -5, correct: false },
+      { text: 'Te retiras de la fiesta sin dar explicaciones', health: 5, social: -8, mental: 5, correct: false }
+    ],
+    feedback: {
+      correct: '¡Excelente decisión! Rechazar firmemente establece límites saludables. La presión de grupo es uno de los principales factores de inicio en el consumo. Saber decir "no" sin perder relaciones es una habilidad social valiosa que protege tu salud a largo plazo.',
+      wrong: 'Esta elección expone a riesgos. La primera vez que se consume alcohol siendo menor o joven adulto aumenta en un 400% el riesgo de desarrollar alcoholismo. El cerebro hasta los 25 años es especialmente vulnerable a sustancias psicoactivas.'
+    }
+  },
+  {
+    context: 'Estrés académico',
+    text: 'Tienes exámenes finales y sientes que no puedes más. Un compañero te ofrece "pastillas para concentrarte" diciendo que le han funcionado muy bien. No sabes qué son exactamente.',
+    choices: [
+      { text: 'Las tomas — necesitas pasar el examen', health: -15, social: 0, mental: -20, correct: false },
+      { text: 'Preguntas qué son exactamente antes de decidir', health: 0, social: 5, mental: 5, correct: true },
+      { text: 'Rechazas y buscas técnicas de estudio efectivas', health: 5, social: 0, mental: 10, correct: true },
+      { text: 'Tomas solo la mitad "para ver si funciona"', health: -8, social: 0, mental: -12, correct: false }
+    ],
+    feedback: {
+      correct: 'Muy bien. Conocer lo que ingresamos en nuestro cuerpo es fundamental. Muchas "pastillas para estudiar" son anfetaminas que crean dependencia rápida y pueden causar psicosis con uso prolongado. Las técnicas de estudio como el método Pomodoro son tan efectivas sin riesgos.',
+      wrong: 'Peligroso. Tomar medicamentos no prescritos, especialmente para concentración, puede causar taquicardia, hipertensión, ansiedad severa y dependencia. Los estudiantes que usan estimulantes sin receta tienen mayor tasa de fracaso académico a largo plazo, no menor.'
+    }
+  },
+  {
+    context: 'Autopercepción corporal',
+    text: 'Empiezas a saltarte comidas pensando que así controlas mejor tu peso. Te sientes bien con ese "control". Han pasado 3 semanas y ya es un hábito. ¿Qué haces?',
+    choices: [
+      { text: 'Continúas — te sientes más ligero/a y en control', health: -20, social: -5, mental: -15, correct: false },
+      { text: 'Consultas con un nutriólogo o médico lo antes posible', health: 5, social: 5, mental: 15, correct: true },
+      { text: 'Lo comentas con alguien de confianza', health: 3, social: 10, mental: 10, correct: true },
+      { text: 'Compensas comiendo el doble los fines de semana', health: -10, social: 0, mental: -10, correct: false }
+    ],
+    feedback: {
+      correct: 'Correcto. La detección temprana de trastornos alimenticios duplica las probabilidades de recuperación completa. La restricción calórica crónica activa mecanismos de estrés hormonal y puede derivar en anorexia nerviosa en pocas semanas si no se interviene.',
+      wrong: 'Alerta. La sensación de "control" mediante la restricción es una señal temprana de trastorno alimenticio. El cuerpo entra en modo de inanición en 24-36 horas, reduciendo el metabolismo y dañando músculo cardíaco. Busca ayuda profesional.'
+    }
+  },
+  {
+    context: 'Duelo y pérdida',
+    text: 'Perdiste a alguien importante y el dolor es insoportable. Un familiar te ofrece su medicación ansiolítica diciendo que "te ayudará a pasar los días". ¿Qué decides?',
+    choices: [
+      { text: 'Aceptas — el dolor es demasiado', health: -10, social: -5, mental: -18, correct: false },
+      { text: 'Buscas un psicólogo o grupo de apoyo por duelo', health: 5, social: 10, mental: 20, correct: true },
+      { text: 'Rechazas pero te quedas aislado sin buscar ayuda', health: -5, social: -15, mental: -10, correct: false },
+      { text: 'Solo la tomas esta noche, no más', health: -5, social: 0, mental: -8, correct: false }
+    ],
+    feedback: {
+      correct: 'Excelente. El duelo es un proceso natural que necesita acompañamiento, no supresión química. Los ansiolíticos sin prescripción crean dependencia en 2-4 semanas. Los grupos de apoyo y la psicoterapia son las intervenciones con mayor evidencia para el duelo sano.',
+      wrong: 'El dolor del duelo es parte del proceso de sanación. Suprimirlo con medicación no prescrita puede desencadenar depresión crónica y dependencia a benzodiacepinas — una de las adicciones más difíciles de tratar. La dependencia puede establecerse en solo 2 semanas de uso.'
+    }
+  },
+  {
+    context: 'Dieta y comparación social',
+    text: 'Ves en redes sociales cuerpos "perfectos" y decides hacer una dieta extrema que encontraste en TikTok: 500 calorías/día. Tu médico dice que es muy peligrosa. ¿Qué haces?',
+    choices: [
+      { text: 'Sigues la dieta — el médico no entiende', health: -22, social: 0, mental: -15, correct: false },
+      { text: 'Sigues el consejo médico y buscas asesoría nutricional', health: 10, social: 5, mental: 15, correct: true },
+      { text: 'Haces 800 calorías como "punto medio"', health: -12, social: 0, mental: -8, correct: false },
+      { text: 'Dejas la dieta pero sigues comparándote en redes', health: 3, social: 0, mental: -10, correct: false }
+    ],
+    feedback: {
+      correct: 'Correcto. El requerimiento calórico mínimo para funciones vitales es 1200 kcal. 500 kcal/día provoca pérdida de músculo, daño cardíaco, deficiencias nutricionales graves y activa el "modo hambruna" que dificulta perder peso. Las redes sociales distorsionan la realidad corporal.',
+      wrong: 'La restricción severa es contraproducente y peligrosa. El efecto yo-yo que produce estas dietas extremas aumenta la grasa corporal a largo plazo. El 95% de estas dietas fracasa en 2 años y el 65% termina con más peso del inicial. La comparación en redes aumenta el riesgo de TCA en un 70%.'
+    }
+  },
+  {
+    context: 'Presión laboral',
+    text: 'En tu trabajo te ofrecen cocaína en una reunión informal de equipo, diciéndote que "todos los de arriba la usan para rendir más". Te presionan sutilmente.',
+    choices: [
+      { text: 'Pruebas — es solo esta vez', health: -25, social: -5, mental: -20, correct: false },
+      { text: 'Rechazas firmemente y, si persiste, reportas a RRHH', health: 5, social: -3, mental: 15, correct: true },
+      { text: 'Te retiras sin decir nada por miedo', health: 3, social: -8, mental: -5, correct: false },
+      { text: 'Aceptas pero la tiras sin consumirla', health: 2, social: 5, mental: -5, correct: false }
+    ],
+    feedback: {
+      correct: 'Correcto. La cocaína crea dependencia psicológica en pocas exposiciones. El mito del "rendimiento mejorado" es falso: produce hiperfocalización breve seguida de colapso cognitivo, depresión severa y necesidad de más dosis. Reportar este comportamiento protege a otros.',
+      wrong: 'Esta decisión tiene consecuencias graves. La cocaína genera dependencia psicológica muy rápidamente. "Solo esta vez" es el inicio del 78% de los casos de adicción documentados. Una sola dosis puede causar infarto de miocardio en personas jóvenes sanas.'
+    }
+  },
+  {
+    context: 'Salud preventiva',
+    text: 'Llevas 5 años fumando. Tu médico te da un diagnóstico de cambios precancerosos en los pulmones. Tienes 28 años. ¿Qué decides hacer?',
+    choices: [
+      { text: 'Ignoras el diagnóstico — eres joven', health: -30, social: 0, mental: -15, correct: false },
+      { text: 'Inicias un programa de cesación tabáquica inmediatamente', health: 20, social: 5, mental: 20, correct: true },
+      { text: 'Reduces a la mitad pero no dejas', health: -10, social: 0, mental: -5, correct: false },
+      { text: 'Buscas segunda opinión médica antes de decidir', health: 5, social: 0, mental: 8, correct: true }
+    ],
+    feedback: {
+      correct: '¡Muy bien! Dejar de fumar a los 28 años permite que el riesgo de cáncer vuelva casi al nivel de un no fumador en 10 años. El cuerpo comienza a repararse a las 20 minutos de dejar de fumar. Los cambios precancerosos son reversibles con abstinencia en estadios tempranos.',
+      wrong: 'Ignorar señales tempranas es crítico. Los cambios precancerosos se convierten en cáncer en el 30-40% de los casos si no se interviene. A los 28 años con diagnóstico temprano, la tasa de supervivencia supera el 90% con tratamiento inmediato. Cada cigarro en este punto multiplica el riesgo exponencialmente.'
+    }
+  },
+  {
+    context: 'Red de apoyo',
+    text: 'Tu mejor amigo/a te confiesa que lleva meses consumiendo drogas y tiene miedo. Te pide que no digas nada a nadie para que "no se meta en problemas". ¿Qué haces?',
+    choices: [
+      { text: 'Guardar el secreto — eres su mejor amigo/a', health: 0, social: 5, mental: -15, correct: false },
+      { text: 'Ayudas a buscar ayuda profesional juntos', health: 0, social: 10, mental: 20, correct: true },
+      { text: 'Se lo cuentas a sus padres sin decirle a él/ella', health: 0, social: -10, mental: 5, correct: false },
+      { text: 'Le das información sobre líneas de ayuda y le acompañas', health: 0, social: 15, mental: 18, correct: true }
+    ],
+    feedback: {
+      correct: 'Excelente decisión. Ayudar a alguien a buscar ayuda profesional es el acto de amistad más importante. Las personas en adicción raramente se recuperan solas — el apoyo social es el predictor más importante de recuperación exitosa. Acompañar sin juzgar salva vidas.',
+      wrong: 'Guardar el secreto sin hacer nada puede costar la vida. El 40% de las personas con adicción severa que no reciben intervención mueren antes de los 50 años. Un verdadero amigo/a no es quien calla, sino quien actúa con amor. La confidencialidad no debería proteger un peligro mortal.'
+    }
+  }
+];
+
+let currentQ = 0;
+let health = 100, social = 100, mental = 100;
+
+function loadQuestion() {
+  const q = questions[currentQ];
+  document.getElementById('scenario-context').textContent = q.context;
+  document.getElementById('scenario-text').textContent = q.text;
+  document.getElementById('q-num').textContent = currentQ + 1;
+  const grid = document.getElementById('choices-grid');
+  grid.innerHTML = '';
+  q.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = c.text;
+    btn.onclick = () => selectChoice(c, btn, q);
+    grid.appendChild(btn);
+  });
+  document.getElementById('game-feedback').classList.remove('show');
+  document.getElementById('next-btn').classList.remove('show');
+}
+
+function selectChoice(choice, btn, q) {
+  document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+  btn.classList.add(choice.correct ? 'correct' : 'wrong');
+  // Update stats
+  health = Math.max(0, Math.min(100, health + choice.health));
+  social = Math.max(0, Math.min(100, social + choice.social));
+  mental = Math.max(0, Math.min(100, mental + choice.mental));
+  updateStats();
+  const fb = document.getElementById('game-feedback');
+  fb.textContent = choice.correct ? q.feedback.correct : q.feedback.wrong;
+  fb.style.background = choice.correct ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.08)';
+  fb.style.border = `0.5px solid ${choice.correct ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.2)'}`;
+  fb.style.color = 'var(--text-mid)';
+  fb.classList.add('show');
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function updateStats() {
+  ['health','social','mental'].forEach(k => {
+    const val = k === 'health' ? health : k === 'social' ? social : mental;
+    const color = k === 'health' ? '#10b981' : k === 'social' ? '#3b7fe0' : '#f59e0b';
+    document.getElementById(k+'-num').textContent = Math.round(val);
+    document.getElementById('hbar-'+k).style.width = val + '%';
+    document.getElementById('hbar-'+k+'-val').textContent = Math.round(val);
+  });
+}
+
+function nextQuestion() {
+  currentQ++;
+  if(currentQ >= questions.length) {
+    showGameEnd();
+    return;
+  }
+  loadQuestion();
+}
+
+function showGameEnd() {
+  const avg = Math.round((health + social + mental) / 3);
+  const gameBody = document.querySelector('.game-body');
+  let msg, color;
+  if(avg >= 80) { msg = '¡Excelente! Tus decisiones reflejan una comprensión profunda del impacto de las sustancias y los trastornos. Tu bienestar y el de quienes te rodean estaría protegido.'; color = '#10b981'; }
+  else if(avg >= 60) { msg = 'Bien, pero hay área de mejora. Algunas decisiones expusieron riesgos evitables. Revisa las secciones de esta plataforma sobre los temas donde tuviste más dificultad.'; color = '#f59e0b'; }
+  else { msg = 'Varias decisiones comprometieron gravemente el bienestar. Te recomendamos revisar toda la plataforma y, si te identificas con algún escenario, considerar buscar apoyo profesional.'; color = '#ef4444'; }
+  gameBody.innerHTML = `
+    <div style="text-align:center;padding:32px 0">
+      <div style="font-size:64px;margin-bottom:16px">🧠</div>
+      <h3 style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:${color};margin-bottom:12px">Puntuación final: ${avg}/100</h3>
+      <p style="font-size:14px;color:var(--text-mid);max-width:500px;margin:0 auto 24px;line-height:1.6;font-weight:300">${msg}</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;max-width:400px;margin:0 auto 28px">
+        <div style="background:rgba(10,15,30,0.6);border-radius:10px;padding:16px;border:0.5px solid rgba(16,185,129,0.2)">
+          <div style="font-size:24px;font-weight:700;color:#10b981;font-family:'Syne',sans-serif">${Math.round(health)}</div>
+          <div style="font-size:11px;color:var(--text-dim)">Salud Física</div>
+        </div>
+        <div style="background:rgba(10,15,30,0.6);border-radius:10px;padding:16px;border:0.5px solid rgba(59,127,224,0.2)">
+          <div style="font-size:24px;font-weight:700;color:#3b7fe0;font-family:'Syne',sans-serif">${Math.round(social)}</div>
+          <div style="font-size:11px;color:var(--text-dim)">Vida Social</div>
+        </div>
+        <div style="background:rgba(10,15,30,0.6);border-radius:10px;padding:16px;border:0.5px solid rgba(245,158,11,0.2)">
+          <div style="font-size:24px;font-weight:700;color:#f59e0b;font-family:'Syne',sans-serif">${Math.round(mental)}</div>
+          <div style="font-size:11px;color:var(--text-dim)">Salud Mental</div>
+        </div>
+      </div>
+      <button onclick="restartGame()" style="padding:12px 28px;background:var(--blue-accent);border:none;border-radius:8px;color:white;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-right:12px">Jugar de nuevo</button>
+      <button onclick="document.getElementById('recursos').scrollIntoView({behavior:'smooth'})" style="padding:12px 28px;background:transparent;border:0.5px solid rgba(59,127,224,0.4);border-radius:8px;color:var(--text-mid);font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif">Ver recursos de ayuda</button>
+    </div>
+  `;
+}
+
+function restartGame() {
+  currentQ = 0; health = 100; social = 100; mental = 100;
+  document.querySelector('.game-body').innerHTML = '';
+  // Rebuild game body
+  location.reload();
+}
+
+loadQuestion();
+
+/* ══════════════════════════════════════
+   BAR CHART ANIMATION ON SCROLL
+══════════════════════════════════════ */
+const chartSection = document.getElementById('chart-section');
+let barsAnimated = false;
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting && !barsAnimated) {
+      barsAnimated = true;
+      document.querySelectorAll('.bar-fill-anim').forEach(bar => {
+        bar.style.animationPlayState = 'running';
+      });
+    }
+  });
+}, { threshold: 0.3 });
+if(chartSection) obs.observe(chartSection);
+</script>
+</body>
+</html>
